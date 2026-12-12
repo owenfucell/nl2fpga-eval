@@ -1,0 +1,5031 @@
+task_id,source,extracted_design
+VE_gatesv,VerilogEval,"module top_module (
+	input [3:0] in,
+	output [2:0] out_both,
+	output [3:1] out_any,
+	output [3:0] out_different
+);
+
+	assign out_both = in[2:0] & in[3:1];
+	assign out_any = in[2:0] | in[3:1];
+	assign out_different = in^{in[0], in[3:1]};
+	
+endmodule
+"
+VE_rotate100,VerilogEval,"module top_module(
+	input clk,
+	input load,
+	input [1:0] ena,
+	input [99:0] data,
+	output reg [99:0] q);
+	
+	
+	always @(posedge clk) begin
+		if (load)
+			q <= data;
+		else if (ena == 2'h1)
+			q <= {q[0], q[99:1]};
+		else if (ena == 2'h2)
+			q <= {q[98:0], q[99]};
+	end
+endmodule
+"
+VE_review2015_fsmonehot,VerilogEval,"module top_module(
+    input d,
+    input done_counting,
+    input ack,
+    input [9:0] state,    // 10-bit one-hot current state
+    output B3_next,
+    output S_next,
+    output S1_next,
+    output Count_next,
+    output Wait_next,
+    output done,
+    output counting,
+    output shift_ena
+ );
+ 
+	 parameter S=0, S1=1, S11=2, S110=3, B0=4, B1=5, B2=6, B3=7, Count=8, Wait=9;
+
+	assign B3_next = state[B2];
+	assign S_next = state[S]&~d | state[S1]&~d | state[S110]&~d | state[Wait]&ack;
+	assign S1_next = state[S]&d;
+	assign Count_next = state[B3] | state[Count]&~done_counting;
+	assign Wait_next = state[Count]&done_counting | state[Wait]&~ack;
+
+	assign done = state[Wait];
+	assign counting = state[Count];
+	assign shift_ena = |state[B3:B0];
+	
+endmodule
+"
+VE_dff8ar,VerilogEval,"module top_module(
+	input clk,
+	input [7:0] d,
+	input areset,
+	output reg [7:0] q);
+	
+	always @(posedge clk, posedge areset)
+		if (areset)
+			q <= 0;
+		else
+			q <= d;
+	
+endmodule
+"
+VE_kmap3,VerilogEval,"module top_module (
+	input a, 
+	input b,
+	input c,
+	input d,
+	output reg out
+);
+	
+    always @(*) begin
+        case({a,b,c,d})
+            4'h0: out = 0;
+            4'h1: out = 0;
+            4'h3: out = 1;
+            4'h2: out = 1;
+            4'h4: out = 1'bx;
+            4'h5: out = 0;
+            4'h7: out = 0;
+            4'h6: out = 0;
+            4'hc: out = 1;
+            4'hd: out = 1'bx;
+            4'hf: out = 1;
+            4'he: out = 1;
+            4'h8: out = 1;
+            4'h9: out = 1'bx;
+            4'hb: out = 1;
+            4'ha: out = 1;
+        endcase
+    end
+endmodule
+"
+VE_lemmings1,VerilogEval,"module top_module (
+	input clk,
+	input areset,
+	input bump_left,
+	input bump_right,
+	output walk_left,
+	output walk_right
+);
+	parameter WL=0, WR=1;
+	reg state;
+	reg next;
+    
+    always_comb begin
+		case (state)
+			WL: next = bump_left ? WR : WL;
+			WR: next = bump_right ? WL: WR;
+		endcase
+    end
+    
+    always @(posedge clk, posedge areset) begin
+		if (areset) state <= WL;
+        else state <= next;
+	end
+		
+	assign walk_left = (state==WL);
+	assign walk_right = (state==WR);
+
+	
+endmodule
+"
+VE_2013_q2afsm,VerilogEval,"module top_module (
+	input clk,
+	input resetn,
+	input [3:1] r,
+	output [3:1] g
+);
+	parameter A=0, B=1, C=2, D=3;
+	reg [1:0] state, next;
+
+	always @(posedge clk) begin
+		if (~resetn) state <= A;
+		else state <= next;
+	end
+	
+	always@(state,r) begin
+		case (state)
+			A: if (r[1]) next = B;
+			   else if (r[2]) next = C;
+			   else if (r[3]) next = D;
+			   else next = A;
+			B: next = r[1] ? B : A;
+			C: next = r[2] ? C : A;
+			D: next = r[3] ? D : A;
+			default: next = 'x;
+		endcase
+	end
+	    
+	assign g[1] = (state == B);	
+	assign g[2] = (state == C);	
+	assign g[3] = (state == D);	
+endmodule
+"
+VE_fsm_hdlc,VerilogEval,"module top_module (
+	input clk,
+	input reset,
+	input in,
+	output disc,
+	output flag,
+	output err);
+	
+	parameter [3:0] S0=0, S1=1, S2=2, S3=3, S4=4, S5=5, S6=6, SERR=7, SDISC=8, SFLAG=9;
+	reg [3:0] state, next;
+
+	assign disc = state == SDISC;
+	assign flag = state == SFLAG;
+	assign err = state == SERR;
+	
+	always @(posedge clk) begin
+		case (state)
+			S0: state <= in ? S1 : S0;
+			S1: state <= in ? S2 : S0;
+			S2: state <= in ? S3 : S0;
+			S3: state <= in ? S4 : S0;
+			S4: state <= in ? S5 : S0;
+			S5: state <= in ? S6 : SDISC;
+			S6: state <= in ? SERR : SFLAG;
+			SERR: state <= in ? SERR : S0;
+			SFLAG: state <= in ? S1 : S0;
+			SDISC: state <= in ? S1 : S0;
+			default: state <= 'x;
+		endcase
+		
+		if (reset) state <= S0;
+	end
+	
+endmodule
+"
+VE_bugs_mux2,VerilogEval,"module top_module (
+	input sel,
+	input [7:0] a,
+	input [7:0] b,
+	output reg [7:0] out
+);
+
+	// assign out = (~sel & a) | (sel & b);
+    assign out = sel ? a : b;
+	
+endmodule
+"
+VE_review2015_count1k,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	output reg [9:0] q);
+	
+	always @(posedge clk)
+		if (reset || q == 999)
+			q <= 0;
+		else
+			q <= q+1;
+	
+endmodule
+"
+VE_circuit8,VerilogEval,"module top_module (
+	input clock,
+	input a, 
+	output reg p,
+	output reg q
+);
+
+	always @(negedge clock)
+		q <= a;
+		
+	always @(*)
+		if (clock)
+			p = a;
+endmodule
+"
+VE_m2014_q4e,VerilogEval,"module top_module (
+	input in1,
+	input in2,
+	output logic out
+);
+
+	assign out = ~(in1 | in2);
+endmodule
+"
+VE_vector4,VerilogEval,"module top_module (
+	input [7:0] in,
+	output [31:0] out
+);
+
+	assign out = { {24{in[7]}}, in };
+	
+endmodule
+"
+VE_2014_q3fsm,VerilogEval,"module top_module (
+	input clk,
+	input reset,
+	input s,
+	input w,
+	output reg z
+);
+	parameter A=0, B=1, C=2, S10=3, S11=4, S20=5, S21=6, S22=7;
+	reg [2:0] state, next;
+
+	always @(posedge clk) begin
+		if (reset) state <= A;
+		else state <= next;
+	end
+	
+	always_comb begin
+		case (state)
+			A: next = s ? B : A;
+			B: next = w ? S11 : S10;
+			C: next = w ? S11 : S10;
+			S10: next = w ? S21 : S20;
+			S11: next = w ? S22 : S21;
+			S20: next = B;
+			S21: next = w ? C : B;
+			S22: next = w ? B : C;
+			default: next = 'x;
+		endcase
+	end
+	    
+	assign z = (state == C);
+	
+endmodule
+"
+VE_zero,VerilogEval,"module top_module(
+	output zero);
+	
+	assign zero = 1'b0;
+	
+endmodule
+"
+VE_always_if2,VerilogEval,"module top_module (
+	input cpu_overheated,
+	output reg shut_off_computer,
+	input arrived,
+	input gas_tank_empty,
+	output reg keep_driving
+);
+
+	always @(*) begin
+		if (cpu_overheated)
+			shut_off_computer = 1;
+		else
+			shut_off_computer = 0;
+	end
+	
+	always @(*) begin
+		if (~arrived)
+			keep_driving = !gas_tank_empty;
+		else
+			keep_driving = 1'b0;
+	end
+	
+endmodule
+"
+VE_counter_2bc,VerilogEval,"module top_module(
+    input clk,
+    input areset,
+    input train_valid,
+    input train_taken,
+    output logic [1:0] state
+);
+    always @(posedge clk, posedge areset) begin
+        if (areset)
+            state <= 1;
+        else if (train_valid) begin
+            if(state < 3 && train_taken)
+                state <= state + 1;
+            else if(state > 0 && !train_taken)
+                state <= state - 1;
+        end
+    end
+endmodule
+"
+VE_circuit1,VerilogEval,"module top_module (
+	input a, 
+	input b, 
+	output q
+);
+
+	assign q = a&b;
+	
+endmodule
+"
+VE_andgate,VerilogEval,"module top_module(
+	input a, 
+	input b,
+	output out
+);
+	
+	assign out = a & b;
+	
+endmodule
+"
+VE_mux9to1v,VerilogEval,"module top_module (
+	input [15:0] a,
+	input [15:0] b,
+	input [15:0] c,
+	input [15:0] d,
+	input [15:0] e,
+	input [15:0] f,
+	input [15:0] g,
+	input [15:0] h,
+	input [15:0] i,
+	input [3:0] sel,
+	output logic [15:0] out
+);
+
+	always @(*) begin
+		out = '1;
+		case (sel)
+			4'h0: out = a;
+			4'h1: out = b;
+			4'h2: out = c;
+			4'h3: out = d;
+			4'h4: out = e;
+			4'h5: out = f;
+			4'h6: out = g;
+			4'h7: out = h;
+			4'h8: out = i;
+		endcase
+	end
+	
+endmodule
+"
+VE_2012_q1g,VerilogEval,"module top_module (
+	input [4:1] x,
+	output logic f
+);
+
+	always_comb begin
+		case (x) 
+			4'h0: f = 1;
+			4'h1: f = 1;
+			4'h2: f = 0;
+			4'h3: f = 0;
+			4'h4: f = 1;
+			4'h5: f = 1;
+			4'h6: f = 1;
+			4'h7: f = 0;
+			4'h8: f = 0;
+			4'h9: f = 0;
+			4'ha: f = 0;
+			4'hb: f = 0;
+			4'hc: f = 1;
+			4'hd: f = 0;
+			4'he: f = 1;
+			4'hf: f = 1;
+		endcase
+	end
+
+endmodule
+"
+VE_step_one,VerilogEval,"module top_module(
+	output one);
+	
+	assign one = 1'b1;
+	
+endmodule
+"
+VE_count1to10,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	output reg [3:0] q);
+	
+	always @(posedge clk)
+		if (reset || q == 10)
+			q <= 1;
+		else
+			q <= q+1;
+	
+endmodule
+"
+VE_m2014_q4d,VerilogEval,"module top_module (
+	input clk,
+	input in,
+	output logic out
+);
+
+	initial
+		out = 0;
+		
+	always@(posedge clk) begin
+		out <= in ^ out;
+	end
+
+endmodule
+"
+VE_fsm1,VerilogEval,"module top_module (
+	input clk,
+	input in,
+	input areset,
+	output out
+);
+	parameter A=0, B=1;
+	reg state;
+	reg next;
+    
+    always_comb begin
+		case (state)
+			A: next = in ? A : B;
+			B: next = in ? B : A;
+		endcase
+    end
+    
+    always @(posedge clk, posedge areset) begin
+		if (areset) state <= B;
+        else state <= next;
+	end
+		
+	assign out = (state==B);
+
+	
+endmodule
+"
+VE_bugs_case,VerilogEval,"module top_module (
+	input [7:0] code,
+	output reg [3:0] out,
+	output reg valid
+);
+//	uhh.. make a case statement: maps scancode to 0-9, but accidentally infer a latch?
+//  and have one of the entries be wrong? (duplicate case, using different base!) 
+	always @(*) begin
+		out = 0;
+		valid = 1;
+		case (code)
+			8'h45: out = 0;
+			8'h16: out = 1;
+			8'h1e: out = 2;
+			8'h26: out = 3;
+			8'h25: out = 4;
+			8'h2e: out = 5;
+			8'h36: out = 6;
+			8'h3d: out = 7;
+			8'h3e: out = 8;
+			8'h46: out = 9;
+			default: valid = 0;
+		endcase
+	end
+	
+endmodule
+"
+VE_dff16e,VerilogEval,"module top_module(
+	input clk,
+	input resetn,
+	input [1:0] byteena,
+	input [15:0] d,
+	output reg [15:0] q);
+	
+	always @(posedge clk) begin
+		if (!resetn)
+			q <= 0;
+		else begin
+			if (byteena[0])
+				q[7:0] <= d[7:0];
+			if (byteena[1])
+				q[15:8] <= d[15:8];
+		end
+	end
+	
+endmodule
+"
+VE_fsm_onehot,VerilogEval,"module top_module (
+	input in,
+	input [9:0] state,
+	output [9:0] next_state,
+	output out1,
+	output out2);
+	
+	assign out1 = state[8] | state[9];
+	assign out2 = state[7] | state[9];
+
+	assign next_state[0] = !in && (|state[4:0] | state[7] | state[8] | state[9]);
+	assign next_state[1] = in && (state[0] | state[8] | state[9]);
+	assign next_state[2] = in && state[1];
+	assign next_state[3] = in && state[2];
+	assign next_state[4] = in && state[3];
+	assign next_state[5] = in && state[4];
+	assign next_state[6] = in && state[5];
+	assign next_state[7] = in && (state[6] | state[7]);
+	assign next_state[8] = !in && state[5];
+	assign next_state[9] = !in && state[6];
+
+	
+endmodule
+"
+VE_conditional,VerilogEval,"module top_module (
+	input [7:0] a,
+	input [7:0] b,
+	input [7:0] c,
+	input [7:0] d,
+	output reg [7:0] min
+);
+
+	always_comb begin
+		min = a;
+		if (min > b) min = b;
+		if (min > c) min = c;
+		if (min > d) min = d;
+	end
+	
+endmodule
+"
+VE_gates4,VerilogEval,"module top_module (
+	input [3:0] in,
+	output out_and,
+	output out_or,
+	output out_xor
+);
+
+	assign out_and = &in;
+	assign out_or = |in;
+	assign out_xor = ^in;
+	
+endmodule
+"
+VE_review2015_fancytimer,VerilogEval,"module top_module(
+	input wire clk,
+	input wire reset,
+	input wire data,
+    output wire [3:0] count,
+    output reg counting,
+    output reg done,
+    input wire ack );
+
+	typedef enum logic[3:0] {
+		S, S1, S11, S110, B0, B1, B2, B3, Count, Wait
+	} States;
+	
+	States state, next;
+	
+	reg shift_ena;
+	reg [9:0] fcount;
+	reg [3:0] scount;
+	wire done_counting = (scount == 0) && (fcount == 999);
+	
+	always_comb begin
+		case (state)
+			S: next = States'(data ? S1: S);
+			S1: next = States'(data ? S11: S);
+			S11: next = States'(data ? S11 : S110);
+			S110: next = States'(data ? B0 : S);
+			B0: next = B1;
+			B1: next = B2;
+			B2: next = B3;
+			B3: next = Count;
+			Count: next = States'(done_counting ? Wait : Count);
+			Wait: next = States'(ack ? S : Wait);
+			default: next = States'(4'bx);
+		endcase
+	end
+	
+	always @(posedge clk) begin
+		if (reset) state <= S;
+		else state <= next;
+	end
+		
+	always_comb begin
+		shift_ena = 0; counting = 0; done = 0;
+		if (state == B0 || state == B1 || state == B2 || state == B3)
+			shift_ena = 1;
+		if (state == Count)
+			counting = 1;
+		if (state == Wait)
+			done = 1;
+
+		if (|state === 1'bx) begin
+			{shift_ena, counting, done} = 'x;
+		end		
+	end
+	
+	
+	// Shift register
+	always @(posedge clk) begin
+		if (shift_ena)
+			scount <= {scount[2:0], data};
+		else if (counting && fcount == 999)
+			scount <= scount - 1'b1;
+	end
+	
+	// Fast counter
+	always @(posedge clk)
+		if (!counting)
+			fcount <= 10'h0;
+		else if (fcount == 999)
+			fcount <= 10'h0;
+		else
+			fcount <= fcount + 1'b1;
+	
+	assign count = counting ? scount : 'x;
+	
+	
+endmodule
+"
+VE_ece241_2013_q4,VerilogEval,"module top_module (
+	input clk,
+	input reset,
+	input [3:1] s,
+	output reg fr3,
+	output reg fr2,
+	output reg fr1,
+	output reg dfr
+);
+	parameter A2=0, B1=1, B2=2, C1=3, C2=4, D1=5;
+	reg [2:0] state, next;
+	
+	always @(posedge clk) begin
+		if (reset) state <= A2;
+		else state <= next;
+	end
+	
+	always@(*) begin
+		case (state)
+			A2: next = s[1] ? B1 : A2;
+			B1: next = s[2] ? C1 : (s[1] ? B1 : A2);
+			B2: next = s[2] ? C1 : (s[1] ? B2 : A2);
+			C1: next = s[3] ? D1 : (s[2] ? C1 : B2);
+			C2: next = s[3] ? D1 : (s[2] ? C2 : B2);
+			D1: next = s[3] ? D1 : C2;
+			default: next = 'x;
+		endcase
+	end
+	reg [3:0] fr;
+	assign {fr3, fr2, fr1, dfr} = fr;
+	always_comb begin
+		case (state)
+			A2: fr = 4'b1111;
+			B1: fr = 4'b0110;
+			B2: fr = 4'b0111;
+			C1: fr = 4'b0010;
+			C2: fr = 4'b0011;
+			D1: fr = 4'b0000;
+			default: fr = 'x;
+		endcase
+	end
+	
+endmodule
+"
+VE_mux256to1v,VerilogEval,"module top_module (
+	input [1023:0] in,
+	input [7:0] sel,
+	output [3:0] out
+);
+
+	assign out = {in[sel*4+3], in[sel*4+2], in[sel*4+1], in[sel*4+0]};
+	
+endmodule
+"
+VE_hadd,VerilogEval,"module top_module (
+	input a,
+	input b,
+	output sum,
+	output cout
+);
+
+	assign {cout, sum} = a+b;
+	
+endmodule
+"
+VE_circuit9,VerilogEval,"module top_module (
+	input clk,
+	input a, 
+	output reg [2:0] q
+);
+
+	always @(posedge clk)
+		if (a)
+			q <= 4;
+		else if (q == 6)
+			q <= 0;
+		else
+			q <= q + 1'b1;
+			
+endmodule
+"
+VE_ece241_2013_q7,VerilogEval,"module top_module (
+	input clk,
+	input j,
+	input k,
+	output reg Q
+);
+
+	always @(posedge clk)
+		Q <= j&~Q | ~k&Q;
+	
+endmodule
+"
+VE_ringer,VerilogEval,"module top_module(
+	input ring, 
+	input vibrate_mode,
+	output ringer,
+	output motor
+);
+	
+	assign ringer = ring & ~vibrate_mode;
+	assign motor = ring & vibrate_mode;
+	
+endmodule
+"
+VE_fsm_serial,VerilogEval,"module top_module (
+	input clk,
+	input in,
+	input reset,
+	output done
+);
+	parameter B0=0, B1=1, B2=2, B3=3, B4=4, B5=5, B6=6, B7=7, START=8, STOP=9, DONE=10, ERR=11;
+	reg [3:0] state;
+	reg [3:0] next;
+    
+    always_comb begin
+		case (state)
+			START: next = in ? START : B0;	// start bit is 0
+			B0: next = B1;
+			B1: next = B2;
+			B2: next = B3;
+			B3: next = B4;
+			B4: next = B5;
+			B5: next = B6;
+			B6: next = B7;
+			B7: next = STOP;
+			STOP: next = in ? DONE : ERR;  // stop bit is 1. Idle state is 1.
+			DONE: next = in ? START : B0;
+			ERR: next = in ? START : ERR;
+		endcase
+    end
+    
+    always @(posedge clk) begin
+		if (reset) state <= START;
+        else state <= next;
+	end
+		
+	assign done = (state==DONE);
+	
+endmodule
+"
+VE_timer,VerilogEval,"module top_module(
+	input clk, 
+	input load, 
+	input [9:0] data, 
+	output tc
+);
+	logic [9:0] count_value;
+
+	always @(posedge clk)
+		if(load) count_value <= data;
+		else if(count_value != 0) count_value <= count_value - 1;
+
+	assign tc = count_value == 0;
+
+endmodule
+"
+VE_circuit7,VerilogEval,"module top_module (
+	input clk,
+	input a, 
+	output reg q
+);
+
+	always @(posedge clk)
+		q <= ~a;
+		
+endmodule
+"
+VE_gatesv100,VerilogEval,"module top_module (
+	input [99:0] in,
+	output [98:0] out_both,
+	output [99:1] out_any,
+	output [99:0] out_different
+);
+
+	assign out_both = in & in[99:1];
+	assign out_any = in | in[99:1];
+	assign out_different = in^{in[0], in[99:1]};
+	
+endmodule
+"
+VE_vector100r,VerilogEval,"module top_module (
+	input [99:0] in,
+	output reg [99:0] out
+);
+	
+	always_comb 
+		for (int i=0;i<$bits(out);i++)
+			out[i] = in[$bits(out)-i-1];
+	
+endmodule
+"
+VE_countslow,VerilogEval,"module top_module(
+	input clk,
+	input slowena,
+	input reset,
+	output reg [3:0] q);
+	
+	always @(posedge clk)
+		if (reset)
+			q <= 0;
+		else if (slowena) begin
+			if (q == 9)
+				q <= 0;
+			else
+				q <= q+1;
+		end
+	
+endmodule
+"
+VE_mt2015_eq2,VerilogEval,"module top_module(
+	input [1:0] A,
+	input [1:0] B,
+	output z);
+
+	assign z = A[1:0]==B[1:0];
+	
+endmodule
+"
+VE_always_case,VerilogEval,"module top_module (
+	input [2:0] sel,
+	input [3:0] data0,
+	input [3:0] data1,
+	input [3:0] data2,
+	input [3:0] data3,
+	input [3:0] data4,
+	input [3:0] data5,
+	output reg [3:0] out
+);
+
+	always @(*) begin
+		case (sel)
+			3'h0: out = data0;
+			3'h1: out = data1;
+			3'h2: out = data2;
+			3'h3: out = data3;
+			3'h4: out = data4;
+			3'h5: out = data5;
+			default: out = 4'b0;
+		endcase
+	end
+	
+endmodule
+"
+VE_circuit3,VerilogEval,"module top_module (
+	input a, 
+	input b, 
+	input c, 
+	input d,
+	output q
+);
+
+	assign q = (a|b) & (c|d);
+	
+endmodule
+"
+VE_mt2015_q4,VerilogEval,"module top_module(
+	input x,
+	input y,
+	output z);
+
+	assign z = x|~y;
+	
+endmodule
+"
+VE_alwaysblock2,VerilogEval,"module top_module(
+	input clk,
+	input a, 
+	input b,
+	output out_assign,
+	output reg out_always_comb,
+	output reg out_always_ff
+);
+	
+	assign out_assign = a ^ b;
+	always @(*) out_always_comb = a ^ b;
+	always @(posedge clk) out_always_ff <= a ^ b;
+	
+endmodule
+"
+VE_mt2015_muxdff,VerilogEval,"module top_module(
+	input clk,
+	input L,
+	input q_in,
+	input r_in,
+	output reg Q);
+
+	initial Q=0;
+	always @(posedge clk)
+		Q <= L ? r_in : q_in;
+	
+endmodule
+"
+VE_m2014_q4j,VerilogEval,"module top_module (
+	input [3:0] x,
+	input [3:0] y,
+	output [4:0] sum
+);
+
+	assign sum = x+y;
+endmodule
+"
+VE_norgate,VerilogEval,"module top_module(
+	input a, 
+	input b,
+	output out
+);
+	
+	assign out = ~(a | b);
+	
+endmodule
+"
+VE_fsm3comb,VerilogEval,"module top_module (
+	input in,
+	input [1:0] state,
+	output reg [1:0] next_state,
+	output out
+);
+	parameter A=0, B=1, C=2, D=3;
+    
+    always_comb begin
+		case (state)
+			A: next_state = in ? B : A;
+			B: next_state = in ? B : C;
+			C: next_state = in ? D : A;
+			D: next_state = in ? B : C;
+		endcase
+    end
+    
+	assign out = (state==D);
+	
+endmodule
+"
+VE_fsm_serialdata,VerilogEval,"module top_module (
+	input clk,
+	input in,
+	input reset,
+	output [7:0] out_byte,
+	output done
+);
+	parameter B0=0, B1=1, B2=2, B3=3, B4=4, B5=5, B6=6, B7=7, START=8, STOP=9, DONE=10, ERR=11;
+	reg [3:0] state;
+	reg [3:0] next;
+    
+    reg [9:0] byte_r;
+    
+    always_comb begin
+		case (state)
+			START: next = in ? START : B0;	// start bit is 0
+			B0: next = B1;
+			B1: next = B2;
+			B2: next = B3;
+			B3: next = B4;
+			B4: next = B5;
+			B5: next = B6;
+			B6: next = B7;
+			B7: next = STOP;
+			STOP: next = in ? DONE : ERR;  // stop bit is 1. Idle state is 1.
+			DONE: next = in ? START : B0;
+			ERR: next = in ? START : ERR;
+		endcase
+    end
+    
+    always @(posedge clk) begin
+		if (reset) state <= START;
+        else state <= next;
+	end
+	
+	always @(posedge clk) begin
+		byte_r <= {in, byte_r[9:1]};
+	end
+		
+	assign done = (state==DONE);
+	assign out_byte = done ? byte_r[8:1] : 8'hx;
+	
+endmodule
+"
+VE_vector3,VerilogEval,"module top_module (
+	input [4:0] a,
+	input [4:0] b,
+	input [4:0] c,
+	input [4:0] d,
+	input [4:0] e,
+	input [4:0] f,
+	output [7:0] w,
+	output [7:0] x,
+	output [7:0] y,
+	output [7:0] z
+);
+
+	assign { w,x,y,z} = {a,b,c,d,e,f,2'b11};
+	
+endmodule
+"
+VE_history_shift,VerilogEval,"module top_module
+(
+    input clk,
+    input areset,
+    input predict_valid,
+    input predict_taken,
+    output logic [31:0] predict_history,
+    
+    input train_mispredicted,
+    input train_taken,
+    input [31:0] train_history
+);
+    always@(posedge clk, posedge areset)
+		if (areset) begin
+			predict_history = 0;
+        end	else begin
+			if (train_mispredicted)
+				predict_history <= {train_history, train_taken};
+			else if (predict_valid)
+				predict_history <= {predict_history, predict_taken};
+		end
+endmodule
+"
+VE_bugs_addsubz,VerilogEval,"module top_module (
+	input do_sub,
+	input [7:0] a,
+	input [7:0] b,
+	output reg [7:0] out,
+	output reg result_is_zero
+);
+
+	always @(*) begin
+		case (do_sub)
+			0: out = a + b;
+			1: out = a - b;
+		endcase
+		result_is_zero = (out == 0);
+	end
+	
+endmodule
+"
+VE_truthtable1,VerilogEval,"module top_module (
+	input x3,
+	input x2,
+	input x1,
+	output f
+);
+	
+	assign f = ( ~x3 & x2 & ~x1 ) | 
+				( ~x3 & x2 & x1 ) |
+				( x3 & ~x2 & x1 ) |
+				( x3 & x2 & x1 ) ;
+	
+endmodule
+"
+VE_circuit5,VerilogEval,"module top_module (
+	input [3:0] a, 
+	input [3:0] b, 
+	input [3:0] c, 
+	input [3:0] d,
+	input [3:0] e,
+	output reg [3:0] q
+);
+
+	always @(*) 
+		case (c)
+			0: q = b;
+			1: q = e;
+			2: q = a;
+			3: q = d;
+			default: q = 4'hf;
+		endcase
+	
+endmodule
+"
+VE_m2014_q3,VerilogEval,"module top_module (
+	input [4:1] x,
+	output logic f
+);
+
+	always_comb begin
+		case (x) 
+			4'h0: f = 1'bx;
+			4'h1: f = 1'bx;
+			4'h2: f = 0;
+			4'h3: f = 1'bx;
+			4'h4: f = 1;
+			4'h5: f = 1'bx;
+			4'h6: f = 1;
+			4'h7: f = 0;
+			4'h8: f = 0;
+			4'h9: f = 0;
+			4'ha: f = 1'bx;
+			4'hb: f = 1;
+			4'hc: f = 1;
+			4'hd: f = 1'bx;
+			4'he: f = 1;
+			4'hf: f = 1'bx;
+		endcase
+	end
+
+endmodule
+"
+VE_m2014_q4f,VerilogEval,"module top_module (
+	input in1,
+	input in2,
+	output logic out
+);
+
+	assign out = in1 & ~in2;
+endmodule
+"
+VE_gshare,VerilogEval,"module top_module(
+	input clk,
+	input areset, 
+
+	input predict_valid,
+	input [6:0] predict_pc,
+	output predict_taken, 
+	output [6:0] predict_history,
+
+	input train_valid,
+	input train_taken,
+	input train_mispredicted,
+	input [6:0] train_history, 
+	input [6:0] train_pc
+);
+	parameter n = 7;
+	logic [1:0] pht [2**n-1:0];
+
+	parameter [1:0] SNT = 0, LNT = 1, LT = 2, ST = 3;
+
+	logic [n-1:0] predict_history_r;
+	wire [n-1:0] predict_index = predict_history_r ^ predict_pc;
+	wire [n-1:0] train_index = train_history ^ train_pc;
+	
+	always@(posedge clk, posedge areset)
+		if (areset) begin
+			for (integer i=0; i<2**n; i=i+1)
+				pht[i] = LNT;
+			predict_history_r = 0;
+        end	else begin
+			if (predict_valid)
+				predict_history_r <= {predict_history_r, predict_taken};
+			if(train_valid) begin
+				if(pht[train_index] < 3 && train_taken)
+					pht[train_index] <= pht[train_index] + 1;
+				else if(pht[train_index] > 0 && !train_taken)
+					pht[train_index] <= pht[train_index] - 1;
+				if (train_mispredicted)
+					predict_history_r <= {train_history, train_taken};
+			end
+		end
+
+	assign predict_taken = predict_valid ? pht[predict_index][1] : 1'bx;
+	assign predict_history = predict_valid ? predict_history_r : {n{1'bx}};
+endmodule
+"
+VE_vector5,VerilogEval,"module top_module (
+	input a,
+	input b,
+	input c,
+	input d,
+	input e,
+	output [24:0] out
+);
+
+	assign out = ~{ {5{a}}, {5{b}}, {5{c}}, {5{d}}, {5{e}} } ^ {5{a,b,c,d,e}};
+	
+endmodule
+"
+VE_mt2015_q4a,VerilogEval,"module top_module(
+	input x,
+	input y,
+	output z);
+
+	assign z = (x^y) & x;
+	
+endmodule
+"
+VE_dff8p,VerilogEval,"module top_module(
+	input clk,
+	input [7:0] d,
+	input reset,
+	output reg [7:0] q);
+	
+	always @(negedge clk)
+		if (reset)
+			q <= 8'h34;
+		else
+			q <= d;
+	
+endmodule
+"
+VE_notgate,VerilogEval,"module top_module(
+	input in,
+	output out
+);
+	
+	assign out = ~in;
+	
+endmodule
+"
+VE_wire4,VerilogEval,"module top_module (
+	input a,
+	input b,
+	input c,
+	output w,
+	output x,
+	output y,
+	output z  );
+	
+	assign {w,x,y,z} = {a,b,b,c};
+	
+endmodule
+"
+VE_circuit6,VerilogEval,"module top_module (
+	input [2:0] a, 
+	output reg [15:0] q
+);
+
+	always @(*) 
+		case (a)
+			0: q = 4658;
+			1: q = 44768;
+			2: q = 10196;
+			3: q = 23054;
+			4: q = 8294;
+			5: q = 25806;
+			6: q = 50470;
+			7: q = 12057;
+		endcase
+	
+endmodule
+"
+VE_lemmings4,VerilogEval,"module top_module (
+	input clk,
+	input areset,
+	input bump_left,
+	input bump_right,
+	input ground,
+	input dig,
+	output walk_left,
+	output walk_right,
+	output aaah,
+	output digging
+);
+	parameter WL=0, WR=1, FALLL=2, FALLR=3, DIGL=4, DIGR=5, DEAD=6;
+	reg [2:0] state;
+	reg [2:0] next;
+    
+    reg [4:0] fall_counter;
+    
+    always_comb begin
+		case (state)
+			WL: if (!ground) next = FALLL;
+				else if (dig) next = DIGL;
+				else if (bump_left) next = WR;
+				else next = WL;
+			WR: 
+				if (!ground) next = FALLR;
+				else if (dig) next = DIGR;
+				else if (bump_right) next = WL;
+				else next = WR;
+			FALLL: next = ground ? (fall_counter >= 20 ? DEAD : WL) : FALLL;
+			FALLR: next = ground ? (fall_counter >= 20 ? DEAD : WR) : FALLR;
+			DIGL: next = ground ? DIGL : FALLL;
+			DIGR: next = ground ? DIGR : FALLR;
+			DEAD: next = DEAD;
+		endcase
+    end
+    
+    always @(posedge clk, posedge areset) begin
+		if (areset) state <= WL;
+        else state <= next;
+	end
+	
+	always @(posedge clk) begin
+		if (state == FALLL || state == FALLR) begin
+			if (fall_counter < 20)
+				fall_counter <= fall_counter + 1'b1;
+		end
+		else
+			fall_counter <= 0;
+	end
+		
+	assign walk_left = (state==WL);
+	assign walk_right = (state==WR);
+	assign aaah = (state == FALLL) || (state == FALLR);
+	assign digging = (state == DIGL) || (state == DIGR);
+	
+endmodule
+"
+VE_review2015_fsm,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	input data,
+    output reg shift_ena,
+    output reg counting,
+    input done_counting,
+    output reg done,
+    input ack );
+
+	typedef enum logic[3:0] {
+		S, S1, S11, S110, B0, B1, B2, B3, Count, Wait
+	} States;
+	
+	States state, next;
+	
+	always_comb begin
+		case (state)
+			S: next = States'(data ? S1: S);
+			S1: next = States'(data ? S11: S);
+			S11: next = States'(data ? S11 : S110);
+			S110: next = States'(data ? B0 : S);
+			B0: next = B1;
+			B1: next = B2;
+			B2: next = B3;
+			B3: next = Count;
+			Count: next = States'(done_counting ? Wait : Count);
+			Wait: next = States'(ack ? S : Wait);
+			default: next = States'(4'bx);
+		endcase
+	end
+	
+	always @(posedge clk) begin
+		if (reset) state <= S;
+		else state <= next;
+	end
+		
+	always_comb begin
+		shift_ena = 0; counting = 0; done = 0;
+		if (state == B0 || state == B1 || state == B2 || state == B3)
+			shift_ena = 1;
+		if (state == Count)
+			counting = 1;
+		if (state == Wait)
+			done = 1;
+
+		if (|state === 1'bx) begin
+			{shift_ena, counting, done} = 'x;
+		end
+		
+	end
+	
+	
+endmodule
+"
+VE_always_casez,VerilogEval,"module top_module (
+	input [7:0] in,
+	output reg [2:0] pos
+);
+
+	always @(*) begin
+		casez (in)
+			default : pos = 2'h0;
+			8'bzzzzzzz1: pos = 3'h0;
+			8'bzzzzzz1z: pos = 3'h1;
+			8'bzzzzz1zz: pos = 3'h2;
+			8'bzzzz1zzz: pos = 3'h3;
+			8'bzzz1zzzz: pos = 3'h4;
+			8'bzz1zzzzz: pos = 3'h5;
+			8'bz1zzzzzz: pos = 3'h6;
+			8'b1zzzzzzz: pos = 3'h7;
+		endcase
+	end
+	
+endmodule
+"
+VE_alwaysblock1,VerilogEval,"module top_module(
+	input a, 
+	input b,
+	output out_assign,
+	output reg out_alwaysblock
+);
+	
+	assign out_assign = a & b;
+	always @(*) out_alwaysblock = a & b;
+	
+endmodule
+"
+VE_fsm2,VerilogEval,"module top_module (
+	input clk,
+	input j,
+	input k,
+	input areset,
+	output out
+);
+	parameter A=0, B=1;
+	reg state;
+	reg next;
+    
+    always_comb begin
+		case (state)
+			A: next = j ? B : A;
+			B: next = k ? A : B;
+		endcase
+    end
+    
+    always @(posedge clk, posedge areset) begin
+		if (areset) state <= A;
+        else state <= next;
+	end
+		
+	assign out = (state==B);
+
+	
+endmodule
+"
+VE_m2014_q4g,VerilogEval,"module top_module (
+	input in1,
+	input in2,
+	input in3,
+	output logic out
+);
+
+	assign out = (~(in1 ^ in2)) ^ in3;
+endmodule
+"
+VE_mt2015_q4b,VerilogEval,"module top_module(
+	input x,
+	input y,
+	output z);
+
+	assign z = ~(x^y);
+	
+endmodule
+"
+VE_m2014_q6,VerilogEval,"module top_module (
+	input clk,
+	input reset,
+	input w,
+	output z
+);
+	parameter A=0, B=1, C=2, D=3, E=4, F=5;
+	reg [2:0] state, next;
+	
+	always @(posedge clk)
+		if (reset)
+			state <= A;
+		else 
+			state <= next;
+			
+			
+	always_comb begin
+		case(state)
+			A: next = w ? A : B;
+			B: next = w ? D : C;
+			C: next = w ? D : E;
+			D: next = w ? A : F;
+			E: next = w ? D : E;
+			F: next = w ? D : C;
+			default: next = 'x;
+		endcase
+	end
+	
+	assign z = (state == E || state == F);
+
+endmodule
+"
+VE_kmap2,VerilogEval,"module top_module (
+	input a, 
+	input b,
+	input c,
+	input d,
+	output out
+);
+	
+	assign out = (~c & ~b) | (~d&~a) | (a&c&d) | (b&c&d);
+	
+endmodule
+"
+VE_always_case2,VerilogEval,"module top_module (
+	input [3:0] in,
+	output reg [1:0] pos
+);
+
+	always @(*) begin
+		case (in)
+			4'h0: pos = 2'h0;
+			4'h1: pos = 2'h0;
+			4'h2: pos = 2'h1;
+			4'h3: pos = 2'h0;
+			4'h4: pos = 2'h2;
+			4'h5: pos = 2'h0;
+			4'h6: pos = 2'h1;
+			4'h7: pos = 2'h0;
+			4'h8: pos = 2'h3;
+			4'h9: pos = 2'h0;
+			4'ha: pos = 2'h1;
+			4'hb: pos = 2'h0;
+			4'hc: pos = 2'h2;
+			4'hd: pos = 2'h0;
+			4'he: pos = 2'h1;
+			4'hf: pos = 2'h0;
+			default: pos = 2'b0;
+		endcase
+	end
+	
+endmodule
+"
+VE_ece241_2014_q4,VerilogEval,"module top_module (
+	input clk,
+	input x,
+	output z
+);
+	
+	reg [2:0] s = 0;
+	
+	always @(posedge clk) begin
+		s <= { s[2] ^ x, ~s[1] & x, ~s[0] | x };		
+	end
+	
+	assign z = ~|s;
+	
+endmodule
+"
+VE_rule110,VerilogEval,"module top_module(
+	input clk,
+	input load,
+	input [511:0] data,
+	output reg [511:0] q);
+	
+	always @(posedge clk) begin
+		if (load)
+			q <= data;
+		else begin
+			q <= 
+			~((q[$bits(q)-1:1] & q[$bits(q)-1:0] & {q[$bits(q)-2:0], 1'b0}) |
+			(~q[$bits(q)-1:1] & ~q[$bits(q)-1:0] & ~{q[$bits(q)-2:0], 1'b0}) |  
+			(q[$bits(q)-1:1] & ~q[$bits(q)-1:0] & ~{q[$bits(q)-2:0], 1'b0}) )
+			;
+		end
+	end
+endmodule
+"
+VE_vector1,VerilogEval,"module top_module (
+	input [15:0] in,
+	output [7:0] out_hi,
+	output [7:0] out_lo
+);
+	
+	assign {out_hi, out_lo} = in;
+	
+endmodule
+"
+VE_vector0,VerilogEval,"module top_module(
+	input [2:0] vec, 
+	output [2:0] outv,
+	output o2,
+	output o1,
+	output o0
+);
+	
+	assign outv = vec;
+	assign {o2, o1, o0} = vec;
+	
+endmodule
+"
+VE_review2015_shiftcount,VerilogEval,"module top_module(
+	input clk,
+	input shift_ena,
+	input count_ena,
+	input data,
+	output reg [3:0] q);
+	
+	always @(posedge clk) begin
+		if (shift_ena)
+			q <= { q[2:0], data };
+		else if (count_ena)
+			q <= q - 1'b1;
+	end 
+	
+endmodule
+"
+VE_dff8,VerilogEval,"module top_module(
+	input clk,
+	input [7:0] d,
+	output reg [7:0] q);
+	
+	initial
+		q = 8'h0;
+		
+	always @(posedge clk)
+		q <= d;
+	
+endmodule
+"
+VE_xnorgate,VerilogEval,"module top_module(
+	input a, 
+	input b,
+	output out
+);
+	
+	assign out = ~(a^b);
+	
+endmodule
+"
+VE_lemmings3,VerilogEval,"module top_module (
+	input clk,
+	input areset,
+	input bump_left,
+	input bump_right,
+	input ground,
+	input dig,
+	output walk_left,
+	output walk_right,
+	output aaah,
+	output digging
+);
+	parameter WL=0, WR=1, FALLL=2, FALLR=3, DIGL=4, DIGR=5;
+	reg [2:0] state;
+	reg [2:0] next;
+    
+    always_comb begin
+		case (state)
+			WL: if (!ground) next = FALLL;
+				else if (dig) next = DIGL;
+				else if (bump_left) next = WR;
+				else next = WL;
+			WR: 
+				if (!ground) next = FALLR;
+				else if (dig) next = DIGR;
+				else if (bump_right) next = WL;
+				else next = WR;
+			FALLL: next = ground ? WL : FALLL;
+			FALLR: next = ground ? WR : FALLR;
+			DIGL: next = ground ? DIGL : FALLL;
+			DIGR: next = ground ? DIGR : FALLR;
+		endcase
+    end
+    
+    always @(posedge clk, posedge areset) begin
+		if (areset) state <= WL;
+        else state <= next;
+	end
+		
+	assign walk_left = (state==WL);
+	assign walk_right = (state==WR);
+	assign aaah = (state == FALLL) || (state == FALLR);
+	assign digging = (state == DIGL) || (state == DIGR);
+	
+endmodule
+"
+VE_review2015_fsmseq,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	input data,
+	output start_shifting);
+
+	parameter S=0, S1=1, S11=2, S110=3, Done=4;
+	
+	reg [2:0] state, next;
+	
+	always_comb begin
+		case (state)
+			S: next = data ? S1: S;
+			S1: next = data ? S11: S;
+			S11: next = data ? S11 : S110;
+			S110: next = data ? Done : S;
+			Done: next = Done;
+		endcase
+	end
+	
+	always @(posedge clk)
+		if (reset) state <= S;
+		else state <= next;
+		
+	assign start_shifting = state == Done;
+	
+	
+endmodule
+"
+VE_fsm3,VerilogEval,"module top_module (
+	input clk,
+	input in,
+	input areset,
+	output out
+);
+	parameter A=0, B=1, C=2, D=3;
+	reg [1:0] state;
+	reg [1:0] next;
+    
+    always_comb begin
+		case (state)
+			A: next = in ? B : A;
+			B: next = in ? B : C;
+			C: next = in ? D : A;
+			D: next = in ? B : C;
+		endcase
+    end
+    
+    always @(posedge clk, posedge areset) begin
+		if (areset) state <= A;
+        else state <= next;
+	end
+		
+	assign out = (state==D);
+	
+endmodule
+"
+VE_mux2to1,VerilogEval,"module top_module (
+	input a,
+	input b,
+	input sel,
+	output out
+);
+
+	assign out = sel ? b : a;
+	
+endmodule
+"
+VE_lfsr5,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	output reg [4:0] q);
+	
+	logic [4:0] q_next;
+	always @(q) begin
+		q_next = q[4:1];
+		q_next[4] = q[0];
+		q_next[2] ^= q[0];
+	end
+	
+	always @(posedge clk) begin
+		if (reset)
+			q <= 5'h1;
+		else
+			q <= q_next;
+	end
+endmodule
+"
+VE_dff,VerilogEval,"module top_module(
+	input clk,
+	input d,
+	output reg q);
+	
+	initial
+		q = 1'hx;
+		
+	always @(posedge clk)
+		q <= d;
+	
+endmodule
+"
+VE_lfsr32,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	output reg [31:0] q);
+	
+	logic [31:0] q_next;
+	always@(q) begin
+		q_next = q[31:1];
+		q_next[31] = q[0];
+		q_next[21] ^= q[0];
+		q_next[1] ^= q[0];
+		q_next[0] ^= q[0];
+	end
+	
+	always @(posedge clk) begin
+		if (reset)
+			q <= 32'h1;
+		else
+			q <= q_next;
+	end
+endmodule
+"
+VE_7420,VerilogEval,"module top_module(
+	input p1a, 
+	input p1b, 
+	input p1c, 
+	input p1d, 
+	output p1y, 
+	input p2a, 
+	input p2b, 
+	input p2c, 
+	input p2d, 
+	output p2y
+);
+	
+	assign p1y = ~&( {p1a, p1b, p1c, p1d} );
+	assign p2y = ~&( {p2a, p2b, p2c, p2d} );
+	
+endmodule
+"
+VE_2014_q3bfsm,VerilogEval,"module top_module (
+	input clk,
+	input reset,
+	input x,
+	output reg z
+);
+	parameter A=0, B=1, C=2, D=3, E=4;
+	reg [2:0] state, next;
+
+	always @(posedge clk) begin
+		if (reset) state <= A;
+		else state <= next;
+	end
+	
+	always_comb begin
+		case (state)
+			A: next = x ? B : A;
+			B: next = x ? E : B;
+			C: next = x ? B : C;
+			D: next = x ? C : B;
+			E: next = x ? E : D;		
+			default: next = 'x;
+		endcase
+	end
+	    
+	assign z = (state == D) || (state == E);
+	
+endmodule
+"
+VE_fsm2s,VerilogEval,"module top_module (
+	input clk,
+	input j,
+	input k,
+	input reset,
+	output out
+);
+	parameter A=0, B=1;
+	reg state;
+	reg next;
+    
+    always_comb begin
+		case (state)
+			A: next = j ? B : A;
+			B: next = k ? A : B;
+		endcase
+    end
+    
+    always @(posedge clk) begin
+		if (reset) state <= A;
+        else state <= next;
+	end
+		
+	assign out = (state==B);
+
+	
+endmodule
+"
+VE_m2014_q4b,VerilogEval,"module top_module (
+	input clk,
+	input d,
+	input ar,
+	output logic q
+);
+
+	always@(posedge clk or posedge ar) begin
+		if (ar)
+			q <= 0;
+		else
+			q <= d;
+	end
+
+endmodule
+"
+VE_fadd,VerilogEval,"module top_module (
+	input a,
+	input b,
+	input cin,
+	output cout,
+	output sum
+);
+
+	assign {cout, sum} = a+b+cin;
+	
+endmodule
+"
+VE_m2014_q4k,VerilogEval,"module top_module (
+	input clk,
+	input resetn,
+	input in,
+	output out
+);
+
+	reg [3:0] sr;
+	always @(posedge clk) begin
+		if (~resetn)
+			sr <= '0;
+		else 
+			sr <= {sr[2:0], in};
+	end
+	
+	assign out = sr[3];
+	
+
+endmodule
+"
+VE_mux256to1,VerilogEval,"module top_module (
+	input [255:0] in,
+	input [7:0] sel,
+	output  out
+);
+
+	assign out = in[sel];
+	
+endmodule
+"
+VE_vectorgates,VerilogEval,"module top_module(
+	input [2:0] a, 
+	input [2:0] b, 
+	output [2:0] out_or_bitwise,
+	output out_or_logical,
+	output [5:0] out_not
+);
+	
+	assign out_or_bitwise = a | b;
+	assign out_or_logical = a || b;
+	assign out_not = {~b,~a};
+	
+endmodule
+"
+VE_review2015_fsmshift,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	output shift_ena);
+
+	parameter B0=0, B1=1, B2=2, B3=3, Done=4;
+	
+	reg [2:0] state, next;
+	
+	always_comb begin
+		case (state)
+			B0: next = B1;
+			B1: next = B2;
+			B2: next = B3;
+			B3: next = Done;
+			Done: next = Done;
+		endcase
+	end
+	
+	always @(posedge clk)
+		if (reset) state <= B0;
+		else state <= next;
+		
+	assign shift_ena = (state == B0 || state == B1 || state == B2 || state == B3);
+	
+	
+endmodule
+"
+VE_count10,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	output reg [3:0] q);
+	
+	always @(posedge clk)
+		if (reset || q == 9)
+			q <= 0;
+		else
+			q <= q+1;
+	
+endmodule
+"
+VE_kmap4,VerilogEval,"module top_module (
+	input a, 
+	input b,
+	input c,
+	input d,
+	output reg out
+);
+	
+    always @(*) begin
+        case({a,b,c,d})
+            4'h0: out = 0;
+            4'h1: out = 1;
+            4'h3: out = 0;
+            4'h2: out = 1;
+            4'h4: out = 1;
+            4'h5: out = 0;
+            4'h7: out = 1;
+            4'h6: out = 0;
+            4'hc: out = 0;
+            4'hd: out = 1;
+            4'hf: out = 0;
+            4'he: out = 1;
+            4'h8: out = 1;
+            4'h9: out = 0;
+            4'hb: out = 1;
+            4'ha: out = 0;
+        endcase
+    end
+endmodule
+"
+VE_wire,VerilogEval,"module top_module(
+	input in,
+	output out);
+	
+	assign out = in;
+	
+endmodule
+"
+VE_ece241_2014_q5b,VerilogEval,"module top_module (
+	input clk,
+	input areset,
+	input x,
+	output z
+);
+
+	parameter A=0,B=1;
+	reg state;
+	always @(posedge clk, posedge areset) begin
+		if (areset)
+			state <= A;
+		else begin
+			case (state)
+				A: state <= x ? B : A;
+				B: state <= B;
+			endcase
+		end
+	end
+	
+	assign z = (state == A && x==1) | (state == B && x==0);
+	
+endmodule
+"
+VE_gates100,VerilogEval,"module top_module (
+	input [99:0] in,
+	output out_and,
+	output out_or,
+	output out_xor
+);
+
+	assign out_and = &in;
+	assign out_or = |in;
+	assign out_xor = ^in;
+	
+endmodule
+"
+VE_dualedge,VerilogEval,"module top_module(
+	input clk,
+	input d,
+	output reg q);
+	
+	/*always @(posedge clk, negedge clk) begin
+		q <= d;
+	end*/
+
+	reg qp, qn;
+    always @(posedge clk)
+        qp <= d;
+    always @(negedge clk)
+        qn <= d;
+    // assign q = clk ? qp : qn;  // This causes q to change too early when clk changes. Need delay by delta cycle
+    always @(*)
+        q <= clk ? qp : qn;
+endmodule
+"
+VE_mux2to1v,VerilogEval,"module top_module (
+	input [99:0] a,
+	input [99:0] b,
+	input sel,
+	output [99:0] out
+);
+
+	assign out = sel ? b : a;
+	
+endmodule
+"
+VE_edgedetect2,VerilogEval,"module top_module(
+	input clk,
+	input [7:0] in,
+	output reg [7:0] anyedge);
+	
+	reg [7:0] d_last;	
+			
+	always @(posedge clk) begin
+		d_last <= in;
+		anyedge <= in ^ d_last;
+	end
+	
+endmodule
+"
+VE_ece241_2014_q3,VerilogEval,"module top_module (
+	input c,
+	input d,
+	output [3:0] mux_in
+);
+	
+	assign mux_in[0] = c | d;
+	assign mux_in[1] = 0;
+	assign mux_in[2] = ~d;	
+	assign mux_in[3] = c&d;
+	
+endmodule
+"
+VE_circuit10,VerilogEval,"module top_module (
+	input clk,
+	input a,
+	input b,
+	output q,
+	output state
+);
+
+	reg c;
+	always @(posedge clk)
+		c <= a&b | a&c | b&c;
+	
+	assign q = a^b^c;
+	assign state = c;
+			
+endmodule
+"
+VE_fsm_ps2data,VerilogEval,"module top_module (
+	input clk,
+	input [7:0] in,
+	input reset,
+	output [23:0] out_bytes,
+	output done
+);
+	parameter BYTE1=0, BYTE2=1, BYTE3=2, DONE=3;
+	reg [1:0] state;
+	reg [1:0] next;
+    
+    wire in3 = in[3];
+    
+    always_comb begin
+		case (state)
+			BYTE1: next = in3 ? BYTE2 : BYTE1;
+			BYTE2: next = BYTE3;
+			BYTE3: next = DONE;
+			DONE: next = in3 ? BYTE2 : BYTE1;
+		endcase
+    end
+    
+    always @(posedge clk) begin
+		if (reset) state <= BYTE1;
+        else state <= next;
+	end
+		
+	assign done = (state==DONE);
+	
+	reg [23:0] out_bytes_r;
+	always @(posedge clk)
+		out_bytes_r <= {out_bytes_r[15:0], in};
+	
+	// Implementations may vary: Allow user to do anything while the output doesn't have to be valid.	
+	assign out_bytes = done ? out_bytes_r : 'x;		
+	
+endmodule
+"
+VE_edgedetect,VerilogEval,"module top_module(
+	input clk,
+	input [7:0] in,
+	output reg [7:0] pedge);
+	
+	reg [7:0] d_last;	
+			
+	always @(posedge clk) begin
+		d_last <= in;
+		pedge <= in & ~d_last;
+	end
+	
+endmodule
+"
+VE_circuit4,VerilogEval,"module top_module (
+	input a, 
+	input b, 
+	input c, 
+	input d,
+	output q
+);
+
+	assign q = c | b;
+	
+endmodule
+"
+VE_fsm_ps2,VerilogEval,"module top_module (
+	input clk,
+	input [7:0] in,
+	input reset,
+	output done
+);
+	parameter BYTE1=0, BYTE2=1, BYTE3=2, DONE=3;
+	reg [1:0] state;
+	reg [1:0] next;
+    
+    wire in3 = in[3];
+    
+    always_comb begin
+		case (state)
+			BYTE1: next = in3 ? BYTE2 : BYTE1;
+			BYTE2: next = BYTE3;
+			BYTE3: next = DONE;
+			DONE: next = in3 ? BYTE2 : BYTE1;
+		endcase
+    end
+    
+    always @(posedge clk) begin
+		if (reset) state <= BYTE1;
+        else state <= next;
+	end
+		
+	assign done = (state==DONE);
+	
+endmodule
+"
+VE_count15,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	output reg [3:0] q);
+	
+	always @(posedge clk)
+		if (reset)
+			q <= 0;
+		else
+			q <= q+1;
+	
+endmodule
+"
+VE_fsm3s,VerilogEval,"module top_module (
+	input clk,
+	input in,
+	input reset,
+	output out
+);
+	parameter A=0, B=1, C=2, D=3;
+	reg [1:0] state;
+	reg [1:0] next;
+    
+    always_comb begin
+		case (state)
+			A: next = in ? B : A;
+			B: next = in ? B : C;
+			C: next = in ? D : A;
+			D: next = in ? B : C;
+		endcase
+    end
+    
+    always @(posedge clk) begin
+		if (reset) state <= A;
+        else state <= next;
+	end
+		
+	assign out = (state==D);
+	
+endmodule
+"
+VE_fsm3onehot,VerilogEval,"module top_module (
+	input in,
+	input [3:0] state,
+	output reg [3:0] next_state,
+	output out
+);
+	parameter A=0, B=1, C=2, D=3;
+    
+    assign next_state[A] = (state[A] | state[C]) & ~in;
+    assign next_state[B] = (state[A] | state[B] | state[D]) & in;
+    assign next_state[C] = (state[B] | state[D]) & ~in;
+    assign next_state[D] = state[C] & in;
+    
+	assign out = (state[D]);
+	
+endmodule
+"
+VE_m2014_q4a,VerilogEval,"module top_module (
+	input d,
+	input ena,
+	output logic q
+);
+
+	always@(*) begin
+		if (ena)
+			q = d;
+	end
+
+endmodule
+"
+VE_edgecapture,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	input [31:0] in,
+	output reg [31:0] out);
+	
+	reg [31:0] d_last;	
+			
+	always @(posedge clk) begin
+		d_last <= in;
+		if (reset)
+			out <= '0;
+		else
+			out <= out | (~in & d_last);
+	end
+	
+endmodule
+"
+VE_always_nolatches,VerilogEval,"module top_module (
+	input [15:0] scancode,
+	output reg left,
+	output reg down,
+	output reg right,
+	output reg up
+);
+
+	always @(*) begin
+		{up, left, down, right} = 0;
+		case (scancode)
+			16'he06b: left = 1;
+			16'he072: down = 1;
+			16'he074: right = 1;
+			16'he075: up = 1;
+		endcase
+	end
+	
+endmodule
+"
+VE_m2014_q4h,VerilogEval,"module top_module(
+	input in,
+	output out);
+	
+	assign out = in;
+	
+endmodule
+"
+VE_popcount3,VerilogEval,"module top_module (
+	input [2:0] in,
+	output [1:0] out
+);
+
+	assign out = in[0]+in[1]+in[2];
+	
+endmodule
+"
+VE_vectorr,VerilogEval,"module top_module (
+	input [7:0] in,
+	output [7:0] out
+);
+	
+	assign {out[0],out[1],out[2],out[3],out[4],out[5],out[6],out[7]} = in;
+	
+endmodule
+"
+VE_dff8r,VerilogEval,"module top_module(
+	input clk,
+	input [7:0] d,
+	input reset,
+	output reg [7:0] q);
+	
+	always @(posedge clk)
+		if (reset)
+			q <= 0;
+		else
+			q <= d;
+	
+endmodule
+"
+VE_2013_q2bfsm,VerilogEval,"module top_module (
+	input clk,
+	input resetn,
+	input x,
+	input y,
+	output f,
+	output g
+);
+	parameter A=0, B=1, S0=2, S1=3, S10=4, G1=5, G2=6, P0=7, P1=8;
+	reg [3:0] state, next;
+
+	always @(posedge clk) begin
+		if (~resetn) state <= A;
+		else state <= next;
+	end
+	
+	always_comb begin
+		case (state)
+			A: next = B;
+			B: next = S0;
+			S0: next = x ? S1 : S0;
+			S1: next = x ? S1 : S10;
+			S10: next = x? G1 : S0;
+			G1: next = y ? P1 : G2;
+			G2: next = y ? P1 : P0;
+			P0: next = P0;
+			P1: next = P1;
+			default: next = 'x;
+		endcase
+	end
+	    
+	assign f = (state == B);
+	assign g = (state == G1) || (state == G2) || (state == P1);
+endmodule
+"
+VE_ece241_2014_q1c,VerilogEval,"module top_module (
+	input [7:0] a,
+	input [7:0] b,
+	output [7:0] s,
+	output overflow
+);
+	
+	wire [8:0] sum = a+b;
+	assign s = sum[7:0];
+	assign overflow = !(a[7]^b[7]) && (a[7] != s[7]);
+	
+endmodule
+"
+VE_ece241_2013_q2,VerilogEval,"module top_module (
+	input a,
+	input b,
+	input c,
+	input d,
+	output out_sop,
+	output out_pos
+);
+	
+	wire pos0, pos1;
+	assign out_sop = c&d | ~a&~b&c;
+	assign pos0 = c & (~b|d)&(~a|b);
+	assign pos1 = c & (~b|d)&(~a|d);
+	
+	assign out_pos = (pos0 == pos1) ? pos0 : 1'bx;
+endmodule
+"
+VE_m2014_q6c,VerilogEval,"module top_module (
+	input [6:1] y,
+	input w,
+	output Y2,
+	output Y4
+);
+	assign Y2 = y[1]&~w;
+	assign Y4 = (y[2]|y[3]|y[5]|y[6]) & w;
+
+endmodule
+"
+VE_reduction,VerilogEval,"module top_module (
+	input [7:0] in,
+	output parity
+);
+
+	assign parity = ^in;
+	
+endmodule
+"
+VE_gates,VerilogEval,"module top_module (
+	input a,
+	input b,
+	output out_and,
+	output out_or,
+	output out_xor,
+	output out_nand,
+	output out_nor,
+	output out_xnor,
+	output out_anotb
+);
+
+	assign out_and = a&b;
+	assign out_or = a|b;
+	assign out_xor = a^b;
+	assign out_nand = ~(a&b);
+	assign out_nor = ~(a|b);
+	assign out_xnor = a^~b;
+	assign out_anotb = a & ~b;
+	
+endmodule
+"
+VE_wire_decl,VerilogEval,"module top_module (
+	input a,
+	input b,
+	input c,
+	input d,
+	output out,
+	output out_n );
+	
+	wire w1, w2;
+	assign w1 = a&b;
+	assign w2 = c&d;
+	assign out = w1|w2;
+	assign out_n = ~out;
+	
+endmodule
+"
+VE_7458,VerilogEval,"module top_module(
+	input p1a, 
+	input p1b, 
+	input p1c, 
+	input p1d,
+	input p1e,
+	input p1f,
+	output p1y, 
+	input p2a, 
+	input p2b, 
+	input p2c, 
+	input p2d, 
+	output p2y
+);
+	
+	assign p1y = &{p1a, p1b, p1c} | &{p1d, p1e, p1f};
+	assign p2y = &{p2a, p2b} | &{p2c, p2d};
+	
+endmodule
+"
+VE_2012_q2fsm,VerilogEval,"module top_module (
+	input clk,
+	input reset,
+	input w,
+	output z
+);
+	parameter A=0,B=1,C=2,D=3,E=4,F=5;
+	reg[2:0] state, next;
+	
+	always @(posedge clk)
+		if (reset) state <= A;
+		else state <= next;
+		
+		
+	always_comb begin
+		case (state)
+			A: next = w ? B : A;
+			B: next = w ? C : D;
+			C: next = w ? E : D;
+			D: next = w ? F : A;
+			E: next = w ? E : D;
+			F: next = w ? C : D;
+			default: next = 'x;
+		endcase
+	end
+	
+	assign z = (state == E) || (state == F);
+
+endmodule
+"
+VE_count_clock,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	input ena,
+	output reg pm,
+	output reg [7:0] hh,
+	output reg [7:0] mm,
+	output reg [7:0] ss);
+	
+	wire [6:0] enable = {
+		{hh[7:0],mm[7:0],ss[7:0]}==24'h115959,
+		{hh[3:0],mm[7:0],ss[7:0]}==20'h95959,
+		{mm[7:0],ss[7:0]}==16'h5959,
+		{mm[3:0],ss[7:0]}==12'h959,
+		ss[7:0]==8'h59, 
+		ss[3:0] == 4'h9, 
+		1'b1};
+
+	always @(posedge clk)
+		if (reset)
+			{pm,hh,mm,ss} <= 25'h0120000;
+		else if (ena) begin
+			if (enable[0] && ss[3:0] == 9) ss[3:0] <= 0;
+			else if (enable[0]) ss[3:0] <= ss[3:0] + 1;
+
+			if (enable[1] && ss[7:4] == 4'h5) ss[7:4] <= 0;
+			else if (enable[1]) ss[7:4] <= ss[7:4] + 1;
+			
+			if (enable[2] && mm[3:0] == 9) mm[3:0] <= 0;
+			else if (enable[2]) mm[3:0] <= mm[3:0] + 1;
+
+			if (enable[3] && mm[7:4] == 4'h5) mm[7:4] <= 0;
+			else if (enable[3]) mm[7:4] <= mm[7:4] + 1;
+			
+			if (enable[4] && hh[3:0] == 4'h9) hh[3:0] <= 0;
+			else if (enable[4]) hh[3:0] <= hh[3:0] + 1;
+
+			if (enable[4] && hh[7:0] == 8'h12) hh[7:0] <= 8'h1;
+			else if (enable[5]) hh[7:4] <= hh[7:4] + 1;
+			
+			if (enable[6]) pm <= ~pm;
+		end
+endmodule
+"
+VE_2014_q4a,VerilogEval,"module top_module (
+	input clk,
+	input w,
+	input R,
+	input E,
+	input L,
+	output reg Q
+);
+
+	always @(posedge clk)
+		if (L)
+			Q <= R;
+		else if (E)
+			Q <= w;
+	
+endmodule
+"
+VE_rule90,VerilogEval,"module top_module(
+	input clk,
+	input load,
+	input [511:0] data,
+	output reg [511:0] q);
+	
+	always @(posedge clk) begin
+		if (load)
+			q <= data;
+		else begin
+			q <= q[$bits(q)-1:1] ^ {q[$bits(q)-2:0], 1'b0} ;
+		end
+	end
+endmodule
+"
+VE_lemmings2,VerilogEval,"module top_module (
+	input clk,
+	input areset,
+	input bump_left,
+	input bump_right,
+	input ground,
+	output walk_left,
+	output walk_right,
+	output aaah
+);
+	parameter WL=0, WR=1, FALLL=2, FALLR=3;
+	reg [1:0] state;
+	reg [1:0] next;
+    
+    always_comb begin
+		case (state)
+			WL: next = ground ? (bump_left ? WR : WL) : FALLL;
+			WR: next = ground ? (bump_right ? WL: WR) : FALLR;
+			FALLL: next = ground ? WL : FALLL;
+			FALLR: next = ground ? WR : FALLR;
+		endcase
+    end
+    
+    always @(posedge clk, posedge areset) begin
+		if (areset) state <= WL;
+        else state <= next;
+	end
+		
+	assign walk_left = (state==WL);
+	assign walk_right = (state==WR);
+	assign aaah = (state == FALLL) || (state == FALLR);
+	
+endmodule
+"
+VE_ece241_2014_q5a,VerilogEval,"module top_module (
+	input clk,
+	input areset,
+	input x,
+	output z
+);
+
+	parameter A=0,B=1,C=2;
+	reg [1:0] state;
+	always @(posedge clk, posedge areset) begin
+		if (areset)
+			state <= A;
+		else begin
+			case (state)
+				A: state <= x ? C : A;
+				B: state <= x ? B : C;
+				C: state <= x ? B : C;
+			endcase
+		end
+	end
+	
+	assign z = (state == C);
+	
+endmodule
+"
+VE_vector2,VerilogEval,"module top_module (
+	input [31:0] in,
+	output [31:0] out
+);
+
+	assign out = {in[7:0], in[15:8], in[23:16], in[31:24]};	
+	
+endmodule
+"
+VE_m2014_q6b,VerilogEval,"module top_module(
+	input [3:1] y,
+	input w,
+	output reg Y2);
+	
+	always_comb begin
+		case ({y, w})
+			4'h0: Y2 = 1'b0;
+			4'h1: Y2 = 1'b0;
+			4'h2: Y2 = 1'b1;
+			4'h3: Y2 = 1'b1;
+			4'h4: Y2 = 1'b0;
+			4'h5: Y2 = 1'b1;
+			4'h6: Y2 = 1'b0;
+			4'h7: Y2 = 1'b0;
+			4'h8: Y2 = 1'b0;
+			4'h9: Y2 = 1'b1;
+			4'ha: Y2 = 1'b1;
+			4'hb: Y2 = 1'b1;
+			default: Y2 = 1'bx;
+		endcase
+	end
+	
+endmodule
+"
+VE_kmap1,VerilogEval,"module top_module(
+	input a, 
+	input b,
+	input c,
+	output out
+);
+	
+	assign out = (a | b | c);
+	
+endmodule
+"
+VE_circuit2,VerilogEval,"module top_module (
+	input a, 
+	input b, 
+	input c, 
+	input d,
+	output q
+);
+
+	assign q = ~a^b^c^d;
+	
+endmodule
+"
+VE_always_if,VerilogEval,"module top_module (
+	input a,
+	input b,
+	input sel_b1,
+	input sel_b2,
+	output out_assign,
+	output reg out_always
+);
+
+	assign out_assign = (sel_b1 & sel_b2) ? b : a;
+	always @(*) out_always = (sel_b1 & sel_b2) ? b : a;
+	
+endmodule
+"
+VE_ece241_2013_q12,VerilogEval,"module top_module (
+	input clk,
+	input enable,
+	input S,
+	input A,
+	input B,
+	input C,
+	output reg Z
+);
+
+	reg [7:0] q;
+	always @(posedge clk) begin
+		if (enable)
+			q <= {q[6:0], S};
+	end
+	
+	assign Z = q[ {A, B, C} ];
+	
+endmodule
+"
+VE_shift4,VerilogEval,"module top_module(
+	input clk,
+	input areset,
+	input load,
+	input ena,
+	input [3:0] data,
+	output reg [3:0] q);
+	
+	
+	always @(posedge clk, posedge areset) begin
+		if (areset)
+			q <= 0;
+		else if (load)
+			q <= data;
+		else if (ena)
+			q <= q[3:1];
+	end
+endmodule
+"
+VE_shift18,VerilogEval,"module top_module(
+	input clk,
+	input load,
+	input ena,
+	input [1:0] amount,
+	input [63:0] data,
+	output reg [63:0] q);
+	
+	
+	always @(posedge clk) begin
+		if (load)
+			q <= data;
+		else if (ena) case (amount)
+			2'b00: q <= {q[62:0], 1'b0};
+			2'b01: q <= {q[55:0], 8'b0};
+			2'b10: q <= {q[63], q[63:1]};
+			2'b11: q <= {{8{q[63]}}, q[63:8]};
+			default: q <= 64'hx;
+		endcase
+	end
+endmodule
+"
+VE_m2014_q4c,VerilogEval,"module top_module (
+	input clk,
+	input d,
+	input r,
+	output logic q
+);
+
+	always@(posedge clk) begin
+		if (r)
+			q <= 0;
+		else
+			q <= d;
+	end
+
+endmodule
+"
+VE_ece241_2013_q8,VerilogEval,"module top_module (
+	input clk,
+	input aresetn,
+	input x,
+	output reg z
+);
+	parameter S=0, S1=1, S10=2;
+	reg[1:0] state, next;
+	
+	always@(posedge clk, negedge aresetn)
+		if (!aresetn)
+			state <= S;
+		else
+			state <= next;
+			
+	always_comb begin
+		case (state)
+			S: next = x ? S1 : S;
+			S1: next = x ? S1 : S10;
+			S10: next = x ? S1 : S;
+			default: next = 'x;
+		endcase
+	end
+	
+	always_comb begin
+		case (state)
+			S: z = 0;
+			S1: z = 0;
+			S10: z = x;
+			default: z = 'x;
+		endcase
+	end
+	
+endmodule
+"
+VE_fsm1s,VerilogEval,"module top_module (
+	input clk,
+	input in,
+	input reset,
+	output out
+);
+	parameter A=0, B=1;
+	reg state;
+	reg next;
+    
+    always_comb begin
+		case (state)
+			A: next = in ? A : B;
+			B: next = in ? B : A;
+		endcase
+    end
+    
+    always @(posedge clk) begin
+		if (reset) state <= B;
+        else state <= next;
+	end
+		
+	assign out = (state==B);
+
+	
+endmodule
+"
+VE_m2014_q4i,VerilogEval,"module top_module(
+	output out);
+	
+	assign out = 1'b0;
+	
+endmodule
+"
+VE_countbcd,VerilogEval,"module top_module(
+	input clk,
+	input reset,
+	output [3:1] ena,
+	output reg [15:0] q);
+	
+	wire [3:0] enable = { q[11:0]==12'h999, q[7:0]==8'h99, q[3:0] == 4'h9, 1'b1};
+	assign ena = enable[3:1];
+	always @(posedge clk)
+		for (int i=0;i<4;i++) begin
+			if (reset || (q[i*4 +:4] == 9 && enable[i]))
+				q[i*4 +:4] <= 0;
+			else if (enable[i])
+				q[i*4 +:4] <= q[i*4 +:4]+1;
+		end
+	
+endmodule
+"
+VE_popcount255,VerilogEval,"module top_module (
+	input [254:0] in,
+	output reg [7:0] out
+);
+
+	always_comb  begin
+		out = 0;
+		for (int i=0;i<255;i++)
+			out = out + in[i];
+	end
+	
+endmodule
+"
+VE_2014_q3c,VerilogEval,"module top_module (
+	input clk,
+	input x,
+	input [2:0] y,
+	output reg Y0,
+	output reg z
+);
+
+	always_comb begin
+		case ({y[2:0], x})
+			4'h0: Y0 = 0;
+			4'h1: Y0 = 1;
+			4'h2: Y0 = 1;
+			4'h3: Y0 = 0;
+			4'h4: Y0 = 0;
+			4'h5: Y0 = 1;
+			4'h6: Y0 = 1;
+			4'h7: Y0 = 0;
+			4'h8: Y0 = 1;
+			4'h9: Y0 = 0;
+			default: Y0 = 1'bx;
+		endcase
+		
+		case (y[2:0])
+			3'h0: z = 0;
+			3'h1: z = 0;
+			3'h2: z = 0;
+			3'h3: z = 1;
+			3'h4: z = 1;
+			default: z = 1'bx;
+		endcase
+	end
+	
+endmodule
+"
+VE_thermostat,VerilogEval,"module top_module(
+	input mode,
+	input too_cold, 
+	input too_hot,
+	input fan_on,
+	output heater,
+	output aircon,
+	output fan
+);
+	
+	assign fan = (mode ? too_cold : too_hot) | fan_on;
+	assign heater = (mode & too_cold);
+	assign aircon = (~mode & too_hot);
+	
+endmodule
+"
+VE_2012_q2b,VerilogEval,"module top_module (
+	input [5:0] y,
+	input w,
+	output Y1,
+	output Y3
+);
+	assign Y1 = y[0]&w;
+	assign Y3 = (y[1]|y[2]|y[4]|y[5]) & ~w;
+
+endmodule
+"
+RTL_accu,RTLLM,"`timescale 1ns/1ns
+
+module accu(
+    input               clk         ,   
+    input               rst_n       ,
+    input       [7:0]   data_in     ,
+    input               valid_in     ,
+ 
+    output  reg         valid_out     ,
+    output  reg [9:0]   data_out
+);
+    
+   reg [1:0] count;
+   wire add_cnt;
+   wire ready_add;
+   wire end_cnt;
+   reg [9:0]   data_out_reg;
+
+   assign add_cnt = ready_add;
+   assign end_cnt = ready_add && (count == 'd3);
+   
+   //count
+   always @(posedge clk or negedge rst_n) begin
+       if(!rst_n) begin
+          count <= 0;
+       end
+       else if(end_cnt) begin
+          count <= 0;
+       end
+       else if(add_cnt) begin
+          count <= count + 1;
+       end
+   end
+
+    //data_out_reg
+   always @(posedge clk or negedge rst_n) begin
+      if(!rst_n) begin
+        data_out_reg <= 0;
+      end
+      else if (add_cnt && count == 0) begin
+          data_out_reg <= data_in;
+      end
+      else if (add_cnt) begin
+          data_out_reg <= data_out_reg + data_in;
+      end
+   end
+
+    //data_out
+   always @(posedge clk or negedge rst_n) begin
+      if(!rst_n) begin
+        data_out <= 0;
+      end
+      else if (add_cnt && count == 0) begin
+          data_out <= data_in;
+      end
+      else if (add_cnt) begin
+          data_out <= data_out + data_in;
+      end
+   end
+
+   //ready_add
+   assign ready_add = !valid_out | valid_in;
+
+   //valid_out
+   always @(posedge clk or negedge rst_n) begin
+       if(!rst_n) begin
+           valid_out <= 0;
+       end
+       else if(end_cnt) begin
+           valid_out <= 1;
+       end
+       else begin
+           valid_out <= 0;
+       end
+   end  
+     
+endmodule"
+RTL_adder_16bit,RTLLM,"module adder_16bit (
+    input wire [15:0] a,
+    input wire [15:0] b,
+    input wire Cin,
+    output wire [15:0] y,
+    output wire Co
+);
+ 
+    wire Co_temp;
+ 
+    add8 add8_inst1 (
+        .a(a[15:8]),
+        .b(b[15:8]),
+        .Cin(Co_temp), 
+        .y(y[15:8]),
+        .Co(Co)
+    );
+ 
+    add8 add8_inst2 (
+        .a(a[7:0]),
+        .b(b[7:0]),
+        .Cin(Cin),
+        .y(y[7:0]),
+        .Co(Co_temp)
+    ); 
+ 
+endmodule
+
+module add8 (
+    input wire [7:0] a,
+    input wire [7:0] b,
+    input wire Cin,
+    output wire [7:0] y,
+    output wire Co
+);
+ 
+    wire Co_temp;
+ 
+    add4 add4_inst1 (
+        .a(a[7:4]),
+        .b(b[7:4]),
+        .Cin(Co_temp),
+        .y(y[7:4]),
+        .Co(Co)
+    );
+ 
+    add4 add4_inst2 (
+        .a(a[3:0]),
+        .b(b[3:0]),
+        .Cin(Cin),
+        .y(y[3:0]),
+        .Co(Co_temp)
+    );
+ 
+endmodule
+
+module add4 (
+    input wire [3:0] a,
+    input wire [3:0] b,
+    input wire Cin,
+    output wire [3:0] y,
+    output wire Co
+);
+ 
+    wire Co_temp;
+ 
+    add2 add2_inst1 (
+        .a(a[3:2]),
+        .b(b[3:2]),
+        .Cin(Co_temp),
+        .y(y[3:2]),
+        .Co(Co)
+    );
+ 
+    add2 add2_inst2 (
+        .a(a[1:0]),
+        .b(b[1:0]),
+        .Cin(Cin),
+        .y(y[1:0]),
+        .Co(Co_temp)
+    ); 
+ 
+endmodule
+
+module add2 (
+    input wire [1:0] a,
+    input wire [1:0] b,
+    input wire Cin,
+    output wire [1:0] y,
+    output wire Co
+);
+ 
+    wire Co_temp;
+
+    add1 add1_inst1 (
+        .a(a[1]),
+        .b(b[1]),
+        .Cin(Co_temp),
+        .y(y[1]),
+        .Co(Co)
+    );
+ 
+    add1 add1_inst2 (
+        .a(a[0]),
+        .b(b[0]),
+        .Cin(Cin),
+        .y(y[0]),
+        .Co(Co_temp)
+    );
+         
+endmodule
+
+module add1 (
+    input wire a,
+    input wire b,
+    input wire Cin,
+    output wire y,
+    output wire Co
+);
+    assign y = ((~a) & (~b) & Cin | (~a) & b & (~Cin) | a & (~b) & (~Cin) | (a & b & Cin));
+    assign Co = ((~a & b & Cin) | (a & ~b & Cin) | (a & b & ~Cin) | (a & b & Cin));
+
+endmodule"
+RTL_adder_32bit,RTLLM,"module adder_32bit(A,B,S,C32);
+     input [32:1] A;
+     input [32:1] B;
+     output [32:1] S;
+     output C32;
+
+     wire px1,gx1,px2,gx2;
+     wire c16;
+
+  CLA_16 CLA1(
+      .A(A[16:1]),
+        .B(B[16:1]),
+        .c0(0),
+        .S(S[16:1]),
+        .px(px1),
+        .gx(gx1)
+    );
+
+  CLA_16 CLA2(
+        .A(A[32:17]),
+          .B(B[32:17]),
+          .c0(c16),
+          .S(S[32:17]),
+          .px(px2),
+          .gx(gx2)
+    );
+
+  assign c16 = gx1 ^ (px1 && 0), //c0 = 0
+         C32 = gx2 ^ (px2 && c16);
+endmodule
+
+module CLA_16(A,B,c0,S,px,gx);
+    input [16:1] A;
+    input [16:1] B;
+    input c0;
+    output gx,px;
+    output [16:1] S;
+
+    wire c4,c8,c12;
+    wire Pm1,Gm1,Pm2,Gm2,Pm3,Gm3,Pm4,Gm4;
+
+    adder_4 adder1(
+         .x(A[4:1]),
+          .y(B[4:1]),
+          .c0(c0),
+          .c4(),
+          .F(S[4:1]),
+          .Gm(Gm1),
+          .Pm(Pm1)
+    );
+
+    adder_4 adder2(
+         .x(A[8:5]),
+          .y(B[8:5]),
+          .c0(c4),
+          .c4(),
+          .F(S[8:5]),
+          .Gm(Gm2),
+          .Pm(Pm2)
+    );
+
+    adder_4 adder3(
+         .x(A[12:9]),
+          .y(B[12:9]),
+          .c0(c8),
+          .c4(),
+          .F(S[12:9]),
+          .Gm(Gm3),
+          .Pm(Pm3)
+    );
+
+    adder_4 adder4(
+         .x(A[16:13]),
+          .y(B[16:13]),
+          .c0(c12),
+          .c4(),
+          .F(S[16:13]),
+          .Gm(Gm4),
+          .Pm(Pm4)
+    );
+
+    assign   c4 = Gm1 ^ (Pm1 & c0),
+             c8 = Gm2 ^ (Pm2 & Gm1) ^ (Pm2 & Pm1 & c0),
+             c12 = Gm3 ^ (Pm3 & Gm2) ^ (Pm3 & Pm2 & Gm1) ^ (Pm3 & Pm2 & Pm1 & c0);
+
+    assign  px = Pm1 & Pm2 & Pm3 & Pm4,
+            gx = Gm4 ^ (Pm4 & Gm3) ^ (Pm4 & Pm3 & Gm2) ^ (Pm4 & Pm3 & Pm2 & Gm1);
+endmodule
+
+module adder_4(x,y,c0,c4,F,Gm,Pm);
+      input [4:1] x;
+      input [4:1] y;
+      input c0;
+      output c4,Gm,Pm;
+      output [4:1] F;
+
+      wire p1,p2,p3,p4,g1,g2,g3,g4;
+      wire c1,c2,c3;
+      adder adder1(
+                 .X(x[1]),
+                     .Y(y[1]),
+                     .Cin(c0),
+                     .F(F[1]),
+                     .Cout()
+                );
+
+      adder adder2(
+                 .X(x[2]),
+                     .Y(y[2]),
+                     .Cin(c1),
+                     .F(F[2]),
+                     .Cout()
+                );  
+
+      adder adder3(
+                 .X(x[3]),
+                     .Y(y[3]),
+                     .Cin(c2),
+                     .F(F[3]),
+                     .Cout()
+                );
+
+      adder adder4(
+                 .X(x[4]),
+                     .Y(y[4]),
+                     .Cin(c3),
+                     .F(F[4]),
+                     .Cout()
+                );      
+
+        CLA CLA(
+            .c0(c0),
+            .c1(c1),
+            .c2(c2),
+            .c3(c3),
+            .c4(c4),
+            .p1(p1),
+            .p2(p2),
+            .p3(p3),
+            .p4(p4),
+            .g1(g1),
+            .g2(g2),
+            .g3(g3),
+            .g4(g4)
+        );
+
+
+
+  assign   p1 = x[1] ^ y[1],      
+           p2 = x[2] ^ y[2],
+           p3 = x[3] ^ y[3],
+           p4 = x[4] ^ y[4];
+
+  assign   g1 = x[1] & y[1],
+           g2 = x[2] & y[2],
+           g3 = x[3] & y[3],
+           g4 = x[4] & y[4];
+
+  assign Pm = p1 & p2 & p3 & p4,
+         Gm = g4 ^ (p4 & g3) ^ (p4 & p3 & g2) ^ (p4 & p3 & p2 & g1);
+endmodule
+
+module CLA(c0,c1,c2,c3,c4,p1,p2,p3,p4,g1,g2,g3,g4);
+
+     input c0,g1,g2,g3,g4,p1,p2,p3,p4;
+     output c1,c2,c3,c4;
+
+     assign c1 = g1 ^ (p1 & c0),
+            c2 = g2 ^ (p2 & g1) ^ (p2 & p1 & c0),
+            c3 = g3 ^ (p3 & g2) ^ (p3 & p2 & g1) ^ (p3 & p2 & p1 & c0),
+            c4 = g4^(p4&g3)^(p4&p3&g2)^(p4&p3&p2&g1)^(p4&p3&p2&p1&c0);
+endmodule
+
+module adder(X,Y,Cin,F,Cout);
+
+  input X,Y,Cin;
+  output F,Cout;
+
+  assign F = X ^ Y ^ Cin;
+  assign Cout = (X ^ Y) & Cin | X & Y;
+endmodule"
+RTL_adder_8bit,RTLLM,"module adder_8bit(
+    input [7:0] a, b, 
+    input cin, 
+    output [7:0] sum, 
+    output cout);
+    
+    wire [8:0] c;
+
+    full_adder FA0 (.a(a[0]), .b(b[0]), .cin(cin), .sum(sum[0]), .cout(c[0]));
+    full_adder FA1 (.a(a[1]), .b(b[1]), .cin(c[0]), .sum(sum[1]), .cout(c[1]));
+    full_adder FA2 (.a(a[2]), .b(b[2]), .cin(c[1]), .sum(sum[2]), .cout(c[2]));
+    full_adder FA3 (.a(a[3]), .b(b[3]), .cin(c[2]), .sum(sum[3]), .cout(c[3]));
+    full_adder FA4 (.a(a[4]), .b(b[4]), .cin(c[3]), .sum(sum[4]), .cout(c[4]));
+    full_adder FA5 (.a(a[5]), .b(b[5]), .cin(c[4]), .sum(sum[5]), .cout(c[5]));
+    full_adder FA6 (.a(a[6]), .b(b[6]), .cin(c[5]), .sum(sum[6]), .cout(c[6]));
+    full_adder FA7 (.a(a[7]), .b(b[7]), .cin(c[6]), .sum(sum[7]), .cout(c[7]));
+
+    assign cout = c[7]; 
+endmodule
+
+module full_adder (input a, b, cin, output sum, cout);
+    assign {cout, sum} = a + b + cin;
+endmodule"
+RTL_adder_bcd,RTLLM,"module adder_bcd (
+    input  [3:0] A,   // First BCD number (0-9)
+    input  [3:0] B,   // Second BCD number (0-9)
+    input  Cin,       // Input carry
+    output [3:0] Sum, // BCD sum (0-9)
+    output Cout       // Output carry
+);
+    wire [4:0] temp_sum;        // Temporary 5-bit sum to store initial result
+    wire [3:0] corrected_sum;   // Adjusted BCD sum
+    wire carry_out;             // Corrected carry-out
+
+    // Step 1: Perform binary addition of A, B, and Cin
+    assign temp_sum = A + B + Cin;
+
+    // Step 2: If the sum is greater than 9, adjust the sum by adding 6
+    assign carry_out = (temp_sum > 9) ? 1 : 0;  // If sum exceeds 9, set carry
+    assign corrected_sum = (temp_sum > 9) ? (temp_sum + 4'b0110) : temp_sum;  // Add 6 to correct BCD
+
+    // Output the corrected sum and the carry
+    assign Sum = corrected_sum[3:0];  // The BCD sum is the lower 4 bits
+    assign Cout = carry_out;          // Output the carry
+endmodule
+"
+RTL_comparator_3bit,RTLLM,"module comparator_3bit (
+    input [2:0] A,
+    input [2:0] B,
+    output A_greater,
+    output A_equal,
+    output A_less
+);
+
+    assign A_greater = (A > B) ? 1'b1 : 1'b0;
+    assign A_equal = (A == B) ? 1'b1 : 1'b0;
+    assign A_less = (A < B) ? 1'b1 : 1'b0;
+
+endmodule"
+RTL_comparator_4bit,RTLLM,"module comparator_4bit(
+    input [3:0] A,   // First 4-bit input operand
+    input [3:0] B,   // Second 4-bit input operand
+    output A_greater, 
+    output A_equal,   
+    output A_less     
+);
+
+    wire [3:0] diff;  
+    wire cout;       
+
+    assign {cout, diff} = A - B;
+
+    // A > B: if there's no borrow and the difference isn't zero
+    assign A_greater = (~cout && diff != 4'b0000);
+
+    assign A_equal = (A == B);
+
+    assign A_less = cout;
+
+endmodule
+"
+RTL_div_16bit,RTLLM,"module div_16bit(
+    input wire [15:0] A,
+    input wire [7:0] B,
+    output wire [15:0] result,
+    output wire [15:0] odd
+    );
+
+reg [15:0] a_reg;
+reg [15:0] b_reg;
+reg [31:0] tmp_a;
+reg [31:0] tmp_b;
+integer i;
+
+always@(*) begin
+    a_reg = A;
+    b_reg = B;
+end
+
+always@(*) begin
+    begin
+        tmp_a = {16'b0, a_reg};
+        tmp_b = {b_reg, 16'b0};
+        for(i = 0;i < 16;i = i+1) begin
+            tmp_a = tmp_a << 1;
+            if (tmp_a >= tmp_b) begin
+                tmp_a = tmp_a - tmp_b + 1;
+            end
+            else begin
+                tmp_a = tmp_a;
+            end
+        end
+    end
+end
+
+assign odd = tmp_a[31:16];
+assign result = tmp_a[15:0];
+
+endmodule"
+RTL_multi_16bit,RTLLM,"module multi_16bit(
+    input clk,          // Chip clock signal.
+    input rst_n,        // Active-low reset signal. Defined as 0 for chip reset; defined as 1 for reset signal inactive.
+    input start,        // Chip enable signal. 
+    input [15:0] ain,   // Input a (multiplicand) with a data width of 16 bits.
+    input [15:0] bin,   // Input b (multiplier) with a data width of 16 bits.
+
+    output [31:0] yout, // Product output with a data width of 32 bits.
+    output done         // Chip output flag signal. Defined as 1 indicates multiplication operation completion.
+);
+
+reg [15:0] areg;    // Multiplicand a register.
+reg [15:0] breg;    // Multiplier b register.
+reg [31:0] yout_r;  // Product register.
+reg done_r;
+reg [4:0] i;        // Shift count register.
+
+
+//------------------------------------------------
+// Data bit control
+always @(posedge clk or negedge rst_n)
+    if (!rst_n) i <= 5'd0;
+    else if (start && i < 5'd17) i <= i + 1'b1; 
+    else if (!start) i <= 5'd0;
+
+//------------------------------------------------
+// Multiplication completion flag generation
+always @(posedge clk or negedge rst_n)
+    if (!rst_n) done_r <= 1'b0;
+    else if (i == 5'd16) done_r <= 1'b1; // Multiplication completion flag
+    else if (i == 5'd17) done_r <= 1'b0; // Flag reset
+
+assign done = done_r;
+
+//------------------------------------------------
+// Dedicated register for shift and accumulate operation
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin 
+        areg <= 16'h0000;
+        breg <= 16'h0000;
+        yout_r <= 32'h00000000;
+    end
+    else if (start) begin // Start operation
+        if (i == 5'd0) begin // Store multiplicand and multiplier
+            areg <= ain;
+            breg <= bin;
+        end
+        else if (i > 5'd0 && i < 5'd17) begin
+            if (areg[i-1]) 
+            yout_r <= yout_r + ({16'h0000, breg} << (i-1)); // Accumulate and shift
+        end
+    end
+end
+
+assign yout = yout_r;
+
+endmodule"
+RTL_multi_8bit,RTLLM,"module multi_8bit (
+  input [7:0] A,
+  input [7:0] B,
+  output reg [15:0] product
+);
+
+  reg [7:0] multiplicand;
+  reg [3:0] shift_count;
+
+  always @* begin
+    product = 16'b0; 
+    multiplicand = A; 
+    shift_count = 0;  
+
+    for (int i = 0; i < 8; i = i + 1) begin
+      if (B[i] == 1) begin
+        product = product + (multiplicand << shift_count);
+      end
+      shift_count = shift_count + 1;
+    end
+  end
+
+endmodule"
+RTL_multi_pipe_4bit,RTLLM,"`timescale 1ns/1ns
+module multi_pipe_4bit#(
+	parameter size = 4
+)(
+	input 						clk 		,   
+	input 						rst_n		,
+	input	[size-1:0]			mul_a		,
+	input	[size-1:0]			mul_b		,
+ 
+ 	output	reg	[size*2-1:0]	mul_out		
+);
+
+parameter N = 2 * size;
+
+reg     [N-1:0]     sum_tmp1                ;
+reg     [N-1:0]     sum_tmp2                ;
+wire    [N-1:0]     mul_a_extend            ;
+wire    [N-1:0]     mul_b_extend            ;
+
+wire    [N-1:0]     mul_result[size-1:0]    ;
+
+genvar i;
+generate
+    for(i = 0; i < size; i = i + 1) begin:add
+        assign mul_result[i] = mul_b[i] ? mul_a_extend << i : 'd0;
+    end
+endgenerate
+
+assign mul_a_extend = {{size{1'b0}}, mul_a};
+assign mul_b_extend = {{size{1'b0}}, mul_b};
+
+always @(posedge clk or negedge rst_n) begin
+    if(!rst_n) begin
+        sum_tmp1 <= 'd0;
+        sum_tmp2 <= 'd0;
+    end
+    else begin
+        sum_tmp1 <= mul_result[0] + mul_result[1];
+        sum_tmp2 <= mul_result[2] + mul_result[3];
+    end
+end
+
+always @(posedge clk or negedge rst_n) begin
+    if(!rst_n) begin
+        mul_out <= 'd0;
+    end
+    else begin
+        mul_out <= sum_tmp1 + sum_tmp2;
+    end
+end
+
+endmodule
+
+"
+RTL_multi_pipe_8bit,RTLLM,"module multi_pipe_8bit#(
+    parameter size = 8
+)(
+          clk,      
+          rst_n,       
+          mul_a,       
+          mul_b, 
+          mul_en_in,
+ 
+          mul_en_out,      
+          mul_out    
+);
+ 
+   input clk;           
+   input rst_n; 
+   input mul_en_in;      
+   input [size-1:0] mul_a;       
+   input [size-1:0] mul_b;       
+ 
+   output reg mul_en_out;  
+   output reg [size*2-1:0] mul_out;    
+ 
+            
+   reg [2:0] mul_en_out_reg;
+ always@(posedge clk or negedge rst_n)
+       if(!rst_n)begin
+            mul_en_out_reg <= 'd0;             
+            mul_en_out     <= 'd0;                           
+       end
+       else begin
+            mul_en_out_reg <= {mul_en_out_reg[1:0],mul_en_in};            
+            mul_en_out     <= mul_en_out_reg[2];                  
+       end
+ 
+ 
+    reg [7:0] mul_a_reg;
+    reg [7:0] mul_b_reg;
+  always @(posedge clk or negedge rst_n)
+         if(!rst_n) begin
+              mul_a_reg <= 'd0;
+              mul_a_reg <= 'd0;
+         end
+         else begin
+              mul_a_reg <= mul_en_in ? mul_a :'d0;
+              mul_b_reg <= mul_en_in ? mul_b :'d0;
+         end
+ 
+  
+     wire [15:0] temp [size-1:0];
+  assign temp[0] = mul_b_reg[0]? {8'b0,mul_a_reg} : 'd0;
+  assign temp[1] = mul_b_reg[1]? {7'b0,mul_a_reg,1'b0} : 'd0;
+  assign temp[2] = mul_b_reg[2]? {6'b0,mul_a_reg,2'b0} : 'd0;
+  assign temp[3] = mul_b_reg[3]? {5'b0,mul_a_reg,3'b0} : 'd0;
+  assign temp[4] = mul_b_reg[4]? {4'b0,mul_a_reg,4'b0} : 'd0;
+  assign temp[5] = mul_b_reg[5]? {3'b0,mul_a_reg,5'b0} : 'd0;
+  assign temp[6] = mul_b_reg[6]? {2'b0,mul_a_reg,6'b0} : 'd0;
+  assign temp[7] = mul_b_reg[7]? {1'b0,mul_a_reg,7'b0} : 'd0; 
+ 
+ 
+     reg [15:0] sum [3:0];//[size/2-1:1]
+ always @(posedge clk or negedge rst_n) 
+       if(!rst_n) begin
+          sum[0]  <= 'd0;
+          sum[1]  <= 'd0;
+          sum[2]  <= 'd0;
+          sum[3]  <= 'd0;
+       end 
+       else begin
+          sum[0] <= temp[0] + temp[1];
+          sum[1] <= temp[2] + temp[3];
+          sum[2] <= temp[4] + temp[5];
+          sum[3] <= temp[6] + temp[7];
+       end
+ 
+     reg [15:0] mul_out_reg;
+ always @(posedge clk or negedge rst_n) 
+       if(!rst_n)
+          mul_out_reg <= 'd0;
+       else 
+          mul_out_reg <= sum[0] + sum[1] + sum[2] + sum[3];
+ 
+ 
+ always @(posedge clk or negedge rst_n) 
+       if(!rst_n)
+          mul_out <= 'd0;
+       else if(mul_en_out_reg[2])
+          mul_out <= mul_out_reg;
+       else
+          mul_out <= 'd0;
+ 
+          
+endmodule"
+RTL_fixed_point_adder,RTLLM,"module fixed_point_adder #(
+	//Parameterized values
+	parameter Q = 15,
+	parameter N = 32
+	)
+	(
+    input [N-1:0] a,
+    input [N-1:0] b,
+    output [N-1:0] c
+    );
+
+reg [N-1:0] res;
+
+assign c = res;
+
+always @(a,b) begin
+	// both negative or both positive
+	if(a[N-1] == b[N-1]) begin				
+		res[N-2:0] = a[N-2:0] + b[N-2:0];	 	
+		res[N-1] = a[N-1];				
+															
+															  
+		end												
+	//	one of them is negative...
+	else if(a[N-1] == 0 && b[N-1] == 1) begin		
+		if( a[N-2:0] > b[N-2:0] ) begin					
+			res[N-2:0] = a[N-2:0] - b[N-2:0];			
+			res[N-1] = 0;										
+			end
+		else begin												
+			res[N-2:0] = b[N-2:0] - a[N-2:0];			
+			if (res[N-2:0] == 0)
+				res[N-1] = 0;										
+			else
+				res[N-1] = 1;										
+			end
+		end
+	else begin												
+		if( a[N-2:0] > b[N-2:0] ) begin					
+			res[N-2:0] = a[N-2:0] - b[N-2:0];			
+			if (res[N-2:0] == 0)
+				res[N-1] = 0;										
+			else
+				res[N-1] = 1;										
+			end
+		else begin												
+			res[N-2:0] = b[N-2:0] - a[N-2:0];			
+			res[N-1] = 0;										
+			end
+		end
+	end
+endmodule"
+RTL_float_multi,RTLLM,"module float_multi(clk, rst, a, b, z);
+
+input clk, rst;
+input [31:0] a, b;
+output reg [31:0] z;
+
+reg [2:0] counter;
+
+reg [23:0] a_mantissa, b_mantissa, z_mantissa; //Mantissa
+reg [9:0] a_exponent, b_exponent, z_exponent; //EXPONENTS
+reg a_sign, b_sign, z_sign; // Sign_Bit
+
+reg [49:0] product;
+
+reg guard_bit, round_bit, sticky;
+
+always @(posedge clk or rst) begin
+	if(rst)
+		counter <= 0;
+	else
+		counter <= counter + 1;
+end
+
+
+always @(counter) begin
+	if(counter == 3'b001) begin 
+	//IEEE 754 Representation
+		a_mantissa <= a[22:0];
+	        b_mantissa <= b[22:0];
+	        a_exponent <= a[30:23] - 127;
+        	b_exponent <= b[30:23] - 127;
+	        a_sign <= a[31];
+        	b_sign <= b[31];
+        end
+end
+
+
+always @(counter) begin
+	if(counter == 3'b010) begin
+		if ((a_exponent == 128 && a_mantissa != 0) || (b_exponent == 128 && b_mantissa != 0)) begin //Not a Number 
+          		z[31] <= 1;
+          		z[30:23] <= 255;
+          		z[22] <= 1;
+          		z[21:0] <= 0;
+          	end
+          	else if (a_exponent == 128) begin //INF A
+          		z[31] <= a_sign ^ b_sign;
+          		z[30:23] <= 255;
+          		z[22:0] <= 0;
+          		if (($signed(b_exponent) == -127) && (b_mantissa == 0)) begin //NAN IF B = 0
+            			z[31] <= 1;
+            			z[30:23] <= 255;
+	        	    	z[22] <= 1;
+        		    	z[21:0] <= 0;
+          		end
+          	end
+          	else if (b_exponent == 128) begin //INF B
+          		z[31] <= a_sign ^ b_sign;
+          		z[30:23] <= 255;
+          		z[22:0] <= 0;
+          		if (($signed(a_exponent) == -127) && (a_mantissa == 0)) begin //NAN IF A = 0
+            			z[31] <= 1;
+            			z[30:23] <= 255;
+	        	    	z[22] <= 1;
+        		    	z[21:0] <= 0;
+          		end
+          	end
+	          else if (($signed(a_exponent) == -127) && (a_mantissa == 0)) begin //0 if A = 0
+       		 z[31] <= a_sign ^ b_sign; //Sign_Bit 
+       		 z[30:23] <= 0; 
+        	 	 z[22:0] <= 0;
+        	  end
+        	  else if (($signed(b_exponent) == -127) && (b_mantissa == 0)) begin //0 if B = 0
+        	 	 z[31] <= a_sign ^ b_sign;
+        	  	 z[30:23] <= 0;
+        	  	 z[22:0] <= 0;
+        	  end
+        	  else begin
+        	  	if ($signed(a_exponent) == -127) //DENORMALIZING A
+        	    		a_exponent <= -126;
+        	  	else
+        	    		a_mantissa[23] <= 1;
+            		
+        	    	if ($signed(b_exponent) == -127) //DENORMALIZING B
+        	    		b_exponent <= -126;
+        	  	else
+        	    		b_mantissa[23] <= 1;
+        	  end
+        end
+end
+
+
+always @(counter) begin
+	if(counter == 3'b011) begin
+		if (~a_mantissa[23]) begin //NORMALIZE A
+	        	a_mantissa <= a_mantissa << 1;
+	       	a_exponent <= a_exponent - 1;
+	        end
+	        if (~b_mantissa[23]) begin //NORMALIZE B
+	        	b_mantissa <= b_mantissa << 1;
+	       	b_exponent <= b_exponent - 1;
+	        end
+	end
+end
+
+
+always @(counter) begin
+	if(counter == 3'b100) begin //GET THE SIGNS XORED and EXPONENTS ADDED and GET THE INTERMEDIATE MANTISSA MULTIPLICATION
+		z_sign <= a_sign ^ b_sign;
+	        z_exponent <= a_exponent + b_exponent + 1 ;
+        	product <= a_mantissa * b_mantissa * 4;
+	end
+end
+
+
+always @(counter) begin
+	if(counter == 3'b101) begin
+		z_mantissa <= product[49:26];
+       	guard_bit <= product[25];
+      		round_bit <= product[24];
+      		sticky <= (product[23:0] != 0);
+	end
+end
+
+always @(counter) begin
+	if(counter == 3'b110) begin
+		if ($signed(z_exponent) < -126) begin
+        		z_exponent <= z_exponent + (-126 -$signed(z_exponent));
+    			z_mantissa <= z_mantissa >> (-126 -$signed(z_exponent));
+     			guard_bit <= z_mantissa[0];
+       		round_bit <= guard_bit;
+       		sticky <= sticky | round_bit;
+        	end
+		else if (z_mantissa[23] == 0) begin
+        		z_exponent <= z_exponent - 1;
+        		z_mantissa <= z_mantissa << 1;
+        		z_mantissa[0] <= guard_bit;
+        		guard_bit <= round_bit;
+        		round_bit <= 0;
+        	end
+	        else if (guard_bit && (round_bit | sticky | z_mantissa[0])) begin
+        		z_mantissa <= z_mantissa + 1;
+          		if (z_mantissa == 24'hffffff)
+            			z_exponent <=z_exponent + 1;
+        	end
+        end
+end
+
+always @(counter) begin
+	if(counter == 3'b111) begin
+		z[22:0] <= z_mantissa[22:0];
+        	z[30:23] <= z_exponent[7:0] + 127;
+        	z[31] <= z_sign;
+        	if ($signed(z_exponent) == -126 && z_mantissa[23] == 0)
+          		z[30:23] <= 0;
+        	if ($signed(z_exponent) > 127) begin //IF OVERFLOW RETURN INF
+          		z[22:0] <= 0;
+          		z[30:23] <= 255;
+          		z[31] <= z_sign;
+        	end
+	end
+end
+
+
+endmodule"
+RTL_sub_64bit,RTLLM,"module sub_64bit(
+  input [63:0] A,
+  input [63:0] B,
+  output reg [63:0] result,
+  output reg overflow
+);
+  always @(*) begin
+    result = A - B;
+
+    // Overflow happens when the sign of A and B are different, but the sign of result matches B
+    if ((A[63] != B[63]) && (result[63] != A[63])) begin
+      overflow = 1;
+    end else begin
+      overflow = 0;
+    end
+  end
+
+endmodule"
+RTL_JC_counter,RTLLM,"`timescale 1ns/1ns
+
+module JC_counter(
+   input                clk ,
+   input                rst_n,
+ 
+   output reg [63:0]     Q  
+);
+    always@(posedge clk or negedge rst_n)begin
+        if(!rst_n) Q <= 'd0;
+        else if(!Q[0]) Q <= {1'b1, Q[63 : 1]};
+        else Q <= {1'b0, Q[63 : 1]};
+    end
+endmodule
+"
+RTL_counter_12,RTLLM,"`timescale 1ns/1ps
+module counter_12 
+(
+  input rst_n,
+  input clk,
+  input valid_count,
+
+  output reg [3:0] out
+);
+
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) 
+	begin
+      out <= 4'b0000;
+    end 
+
+	else if (valid_count) 
+	begin
+      if (out == 4'd11) 
+	  begin
+        out <= 4'b0000;
+      end 
+	  else begin
+        out <= out + 1;
+      end
+    end 
+	
+	else begin
+      out <= out; // Pause the count when valid_count is invalid
+    end
+  end
+
+endmodule
+"
+RTL_up_down_counter,RTLLM,"module up_down_counter (
+    input wire clk,
+    input wire reset,
+    input wire up_down,
+    output reg [15:0] count
+);
+
+always @(posedge clk or posedge reset)
+begin
+    if (reset) begin
+        count <= 16'b0; 
+    end else begin
+        if (up_down) begin
+            // Increment the counter if up_down is high
+            if (count == 16'b1111_1111_1111_1111) begin
+                count <= 16'b0; 
+            end else begin
+                count <= count + 1; 
+            end
+        end else begin
+            // Decrement the counter if up_down is low
+            if (count == 16'b0) begin
+                count <= 16'b1111_1111_1111_1111; 
+            end else begin
+                count <= count - 1; 
+            end
+        end
+    end
+end
+
+endmodule"
+RTL_fsm,RTLLM,"module fsm(IN,MATCH,CLK,RST);
+input IN,CLK,RST;
+output reg MATCH;
+
+reg [2:0] ST_cr,ST_nt;
+
+parameter s0 = 3'b000;
+parameter s1 = 3'b001;
+parameter s2 = 3'b010;
+parameter s3 = 3'b011;
+parameter s4 = 3'b100;
+parameter s5 = 3'b101;
+
+always@(posedge CLK or posedge RST) begin
+	if(RST)
+		ST_cr <= s0;
+	else
+		ST_cr <= ST_nt;
+end
+
+always@(*) begin
+	case(ST_cr)
+		s0:begin
+			if (IN==0)
+				ST_nt = s0;
+			else
+				ST_nt = s1;
+		end
+		
+		s1:begin
+                        if (IN==0)
+                                ST_nt = s2;
+                        else
+                                ST_nt = s1;
+                end
+
+                s2:begin
+                        if (IN==0)
+                                ST_nt = s3;
+                        else
+                                ST_nt = s1;
+                end
+
+                s3:begin
+                        if (IN==0)
+                                ST_nt = s0;
+                        else
+                                ST_nt = s4;
+                end
+
+                s4:begin
+                        if (IN==0)
+                                ST_nt = s2;
+                        else
+                                ST_nt = s5;
+                end
+
+                s5:begin
+                        if (IN==0)
+                                ST_nt = s2;
+                        else
+                                ST_nt = s1;
+                end
+
+	endcase
+end
+
+always@(*) begin
+        if(RST)
+                MATCH  <= 0;
+        else if (ST_cr == s4 && IN == 1)
+                MATCH  <= 1;
+	else 
+		MATCH  <= 0;
+end
+
+endmodule"
+RTL_sequence_detector,RTLLM,"module sequence_detector(
+     input  clk, 
+     input  rst_n,
+     input  data_in, 
+     output sequence_detected				
+     );
+
+       
+parameter        IDLE = 5'b00001;
+parameter        S1   = 5'b00010;
+parameter 	     S2   = 5'b00100;
+parameter        S3   = 5'b01000;
+parameter        S4   = 5'b10000; 
+
+
+reg [4:0]		 curr_state;
+reg [4:0] 		 next_state;
+
+
+always@(posedge clk or negedge rst_n) begin
+    if(!rst_n) begin
+	    curr_state <= IDLE;
+    end
+    else begin
+	    curr_state <= next_state;
+    end
+end
+
+
+always@(*) begin
+    if(!rst_n) begin
+	    next_state <= IDLE;
+    end
+    else begin
+	    case(curr_state)
+	        IDLE  :next_state = data_in?S1:IDLE;
+	        S1	  :next_state = data_in?S1:S2;
+	        S2	  :next_state = data_in?S1:S3;
+	        S3	  :next_state = data_in?S4:IDLE;
+	        S4	  :next_state = data_in?S1:S2;
+	        default:next_state = IDLE;	
+	    endcase
+    end
+end
+
+assign sequence_detected = (curr_state ==S4) ? 1'b1 : 1'b0;
+
+endmodule"
+RTL_LIFObuffer,RTLLM,"module LIFObuffer (
+    input [3:0] dataIn,
+    input RW,
+    input EN,
+    input Rst,
+    input Clk,
+    output reg EMPTY,
+    output reg FULL,
+    output reg [3:0] dataOut
+);
+
+    reg [3:0] stack_mem[0:3];
+    reg [2:0] SP;
+    integer i;
+
+    always @ (posedge Clk) begin
+        if (EN == 0) begin
+            // Do nothing if EN is 0
+        end else begin
+            if (Rst == 1) begin
+                SP = 3'd4;
+                EMPTY = SP[2];
+                dataOut = 4'h0;
+                for (i = 0; i < 4; i = i + 1) begin
+                    stack_mem[i] = 0;
+                end
+            end else if (Rst == 0) begin
+                FULL = SP ? 0 : 1;
+                EMPTY = SP[2];
+                dataOut = 4'hx;
+                
+                if (FULL == 1'b0 && RW == 1'b0) begin
+                    SP = SP - 1'b1;
+                    FULL = SP ? 0 : 1;
+                    EMPTY = SP[2];
+                    stack_mem[SP] = dataIn;
+                end else if (EMPTY == 1'b0 && RW == 1'b1) begin
+                    dataOut = stack_mem[SP];
+                    stack_mem[SP] = 0;
+                    SP = SP + 1;
+                    FULL = SP ? 0 : 1;
+                    EMPTY = SP[2];
+                end else begin
+                    // Do nothing if neither condition is met
+                end
+            end else begin
+                // Do nothing if neither condition is met
+            end
+        end
+    end
+endmodule
+"
+RTL_LFSR,RTLLM,"module LFSR (out, clk, rst);
+  input clk, rst;
+  output reg [3:0] out;
+  wire feedback;
+
+  assign feedback = ~(out[3] ^ out[2]);
+
+always @(posedge clk, posedge rst)
+  begin
+    if (rst)
+      out = 4'b0;
+    else
+      out = {out[2:0],feedback};
+  end
+endmodule"
+RTL_barrel_shifter,RTLLM,"module barrel_shifter (in, ctrl, out);
+  input  [7:0] in;
+  input [2:0] ctrl;
+  output [7:0] out;
+  wire [7:0] x,y;
+ 
+//4bit shift right
+mux2X1  ins_17 (.in0(in[7]),.in1(1'b0),.sel(ctrl[2]),.out(x[7]));
+mux2X1  ins_16 (.in0(in[6]),.in1(1'b0),.sel(ctrl[2]),.out(x[6]));
+mux2X1  ins_15 (.in0(in[5]),.in1(1'b0),.sel(ctrl[2]),.out(x[5]));
+mux2X1  ins_14 (.in0(in[4]),.in1(1'b0),.sel(ctrl[2]),.out(x[4]));
+mux2X1  ins_13 (.in0(in[3]),.in1(in[7]),.sel(ctrl[2]),.out(x[3]));
+mux2X1  ins_12 (.in0(in[2]),.in1(in[6]),.sel(ctrl[2]),.out(x[2]));
+mux2X1  ins_11 (.in0(in[1]),.in1(in[5]),.sel(ctrl[2]),.out(x[1]));
+mux2X1  ins_10 (.in0(in[0]),.in1(in[4]),.sel(ctrl[2]),.out(x[0]));
+ 
+//2 bit shift right
+ 
+mux2X1  ins_27 (.in0(x[7]),.in1(1'b0),.sel(ctrl[1]),.out(y[7]));
+mux2X1  ins_26 (.in0(x[6]),.in1(1'b0),.sel(ctrl[1]),.out(y[6]));
+mux2X1  ins_25 (.in0(x[5]),.in1(x[7]),.sel(ctrl[1]),.out(y[5]));
+mux2X1  ins_24 (.in0(x[4]),.in1(x[6]),.sel(ctrl[1]),.out(y[4]));
+mux2X1  ins_23 (.in0(x[3]),.in1(x[5]),.sel(ctrl[1]),.out(y[3]));
+mux2X1  ins_22 (.in0(x[2]),.in1(x[4]),.sel(ctrl[1]),.out(y[2]));
+mux2X1  ins_21 (.in0(x[1]),.in1(x[3]),.sel(ctrl[1]),.out(y[1]));
+mux2X1  ins_20 (.in0(x[0]),.in1(x[2]),.sel(ctrl[1]),.out(y[0]));
+ 
+//1 bit shift right
+mux2X1  ins_07 (.in0(y[7]),.in1(1'b0),.sel(ctrl[0]),.out(out[7]));
+mux2X1  ins_06 (.in0(y[6]),.in1(y[7]),.sel(ctrl[0]),.out(out[6]));
+mux2X1  ins_05 (.in0(y[5]),.in1(y[6]),.sel(ctrl[0]),.out(out[5]));
+mux2X1  ins_04 (.in0(y[4]),.in1(y[5]),.sel(ctrl[0]),.out(out[4]));
+mux2X1  ins_03 (.in0(y[3]),.in1(y[4]),.sel(ctrl[0]),.out(out[3]));
+mux2X1  ins_02 (.in0(y[2]),.in1(y[3]),.sel(ctrl[0]),.out(out[2]));
+mux2X1  ins_01 (.in0(y[1]),.in1(y[2]),.sel(ctrl[0]),.out(out[1]));
+mux2X1  ins_00 (.in0(y[0]),.in1(y[1]),.sel(ctrl[0]),.out(out[0]));
+
+endmodule
+
+module mux2X1( in0,in1,sel,out);
+input in0,in1;
+input sel;
+output out;
+assign out=(sel)?in1:in0;
+endmodule"
+RTL_right_shifter,RTLLM,"module right_shifter(clk, q,d);  
+
+    input  clk;  
+    input d;  
+    output  [7:0] q;  
+    reg   [7:0]  q; 
+    initial q = 0;
+
+    always @(posedge clk)
+          begin
+            q <= (q >> 1);
+            q[7] <= d;
+          end  
+
+endmodule"
+RTL_freq_div,RTLLM,"module freq_div (CLK_in,CLK_50,CLK_10,CLK_1,RST);
+input CLK_in,RST;
+output reg CLK_50,CLK_10,CLK_1;
+
+reg [3:0] cnt_10;
+reg [6:0] cnt_100;
+
+always @(posedge CLK_in or posedge RST) begin
+	if (RST) begin
+		CLK_50<= 1'b0;
+        end
+	else begin
+		CLK_50<= ~CLK_50;
+        end
+end
+
+always @(posedge CLK_in or posedge RST) begin
+	if (RST) begin
+		CLK_10<= 1'b0;
+                cnt_10<=0;
+        end
+	else if (cnt_10==4) begin
+		CLK_10<= ~CLK_10;
+                cnt_10<=0;
+        end
+        else begin
+                cnt_10<=cnt_10+1;
+        end
+end
+
+always @(posedge CLK_in or posedge RST) begin
+	if (RST) begin
+		CLK_1<= 1'b0;
+                cnt_100<=0;
+        end
+	else if (cnt_100==49) begin
+		CLK_1<= ~CLK_1;
+                cnt_100<=0;
+        end
+        else begin
+                cnt_100<=cnt_100+1;
+        end
+end
+
+endmodule"
+RTL_freq_divbyeven,RTLLM,"module freq_divbyeven(
+    clk,
+    rst_n,
+    clk_div
+);
+    input clk;
+    input rst_n;
+    output clk_div;
+    reg clk_div;
+
+    parameter NUM_DIV = 6;
+    reg    [3:0] cnt;
+
+always @(posedge clk or negedge rst_n)
+    if(!rst_n) begin
+        cnt     <= 4'd0;
+        clk_div    <= 1'b0;
+    end
+    else if(cnt < NUM_DIV / 2 - 1) begin
+        cnt     <= cnt + 1'b1;
+        clk_div    <= clk_div;
+    end
+    else begin
+        cnt     <= 4'd0;
+        clk_div    <= ~clk_div;
+    end
+ endmodule"
+RTL_freq_divbyfrac,RTLLM,"module freq_divbyfrac(
+    input               rst_n ,
+    input               clk,
+    output              clk_div
+    );
+
+   parameter            MUL2_DIV_CLK = 7 ;
+   reg [3:0]            cnt ;
+   always @(posedge clk or negedge rst_n) begin
+      if (!rst_n) begin
+         cnt    <= 'b0 ;
+      end
+      else if (cnt == MUL2_DIV_CLK-1) begin
+         cnt    <= 'b0 ;
+      end
+      else begin
+         cnt    <= cnt + 1'b1 ;
+      end
+   end
+
+   reg                  clk_ave_r ;
+   always @(posedge clk or negedge rst_n) begin
+      if (!rst_n) begin
+         clk_ave_r <= 1'b0 ;
+      end
+      //first cycle: 4 source clk cycle
+      else if (cnt == 0) begin
+         clk_ave_r <= 1 ;
+      end
+      //2nd cycle: 3 source clk cycle
+      else if (cnt == (MUL2_DIV_CLK/2)+1) begin
+         clk_ave_r <= 1 ;
+      end
+      else begin
+         clk_ave_r <= 0 ;
+      end
+   end
+
+   //adjust
+   reg                  clk_adjust_r ;
+   always @(negedge clk or negedge rst_n) begin
+      if (!rst_n) begin
+         clk_adjust_r <= 1'b0 ;
+      end
+      else if (cnt == 1) begin
+         clk_adjust_r <= 1 ;
+      end
+      else if (cnt == (MUL2_DIV_CLK/2)+1 ) begin
+         clk_adjust_r <= 1 ;
+      end
+      else begin
+         clk_adjust_r <= 0 ;
+      end
+   end
+
+   assign clk_div = clk_adjust_r | clk_ave_r ;
+
+endmodule
+"
+RTL_freq_divbyodd,RTLLM,"module freq_divbyodd(
+    clk,
+    rst_n,
+    clk_div
+);
+    input clk;
+    input rst_n;
+    output clk_div;
+    reg clk_div;
+
+    parameter NUM_DIV = 5;
+    reg[2:0] cnt1;
+    reg[2:0] cnt2;
+    reg    clk_div1, clk_div2;
+
+always @(posedge clk or negedge rst_n)
+    if(!rst_n)
+        cnt1 <= 0;
+    else if(cnt1 < NUM_DIV - 1)
+        cnt1 <= cnt1 + 1'b1;
+    else
+        cnt1 <= 0;
+
+always @(posedge clk or negedge rst_n)
+    if(!rst_n)
+        clk_div1 <= 1'b1;
+    else if(cnt1 < NUM_DIV / 2)
+        clk_div1 <= 1'b1;
+    else
+        clk_div1 <= 1'b0;
+
+always @(negedge clk or negedge rst_n)
+    if(!rst_n)
+       cnt2 <= 0;
+    else if(cnt2 < NUM_DIV - 1)
+       cnt2 <= cnt2 + 1'b1;
+    else
+       cnt2 <= 0;
+
+always @(negedge clk or negedge rst_n)
+    if(!rst_n)
+        clk_div2 <= 1'b1;
+    else if(cnt2 < NUM_DIV / 2)
+        clk_div2 <= 1'b1;
+    else
+        clk_div2 <= 1'b0;
+
+    assign clk_div = clk_div1 | clk_div2;
+endmodule"
+RTL_edge_detect,RTLLM,"`timescale 1ns/1ns
+module edge_detect(
+	input clk,
+	input rst_n,
+	input a,
+	
+	output reg rise,
+	output reg down
+);
+	reg a0;
+    always@(posedge clk or negedge rst_n) begin
+        if(~rst_n) begin
+            rise <= 1'b0;
+            down <= 1'b0;
+        end 
+        else begin
+            if(a & ~a0) begin
+                rise <= 1;
+                down <= 0;
+            end 
+            else if (~a & a0) begin
+                rise <= 0;
+                down <= 1;
+            end else begin
+                rise <= 0;
+                down <= 0;
+            end
+        end
+    end
+    
+    always@(posedge clk or negedge rst_n) begin
+        if(~rst_n) 
+            a0 <= 0;
+        else 
+            a0 <= a;
+    end
+endmodule
+"
+RTL_parallel2serial,RTLLM,"`timescale 1ns/1ns
+module parallel2serial(
+	input wire clk  ,
+	input wire rst_n  ,
+	input wire [3:0]d ,
+	output wire valid_out ,
+	output wire dout
+	);
+
+
+reg [3:0] data = 'd0;
+reg [1:0]cnt;
+reg valid;
+assign dout = data[3];
+assign valid_out =valid;
+always @(posedge clk or negedge rst_n) begin
+    if(!rst_n)begin
+        data<= 'd0;
+        cnt <= 'd0;
+        valid <= 'd0;
+    end
+    else  begin
+                
+		if (cnt == 'd3) begin
+			data <= d;
+			cnt <= 'd0;
+			valid <= 1;
+		end
+		else begin
+			cnt <= cnt + 'd1;
+			valid <= 0;
+			data  <= {data[2:0],data[3]};
+		end
+    end
+		
+end
+
+
+endmodule"
+RTL_pulse_detect,RTLLM,"`timescale 1ns/1ns
+
+module pulse_detect(    
+    input clk,
+    input rst_n,
+    input data_in,
+    output reg data_out
+);
+
+parameter s0 = 2'b00; // initial
+parameter s1 = 2'b01; // 0, 00
+parameter s2 = 2'b10; // 01
+parameter s3 = 2'b11; // 010
+
+reg [1:0] pulse_level1, pulse_level2;
+
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n)
+        pulse_level1 <= s0;
+    else
+        pulse_level1 <= pulse_level2;
+end
+
+always @(*) begin
+    case (pulse_level1)
+        s0: begin
+            if (data_in == 0)
+                pulse_level2 = s1;
+            else
+                pulse_level2 = s0;
+        end
+
+        s1: begin
+            if (data_in == 1)
+                pulse_level2 = s2;
+            else
+                pulse_level2 = s1;
+        end
+
+        s2: begin
+            if (data_in == 0)
+                pulse_level2 = s3;
+            else
+                pulse_level2 = s0;
+        end
+
+        s3: begin
+            if (data_in == 1)
+                pulse_level2 = s2;
+            else
+                pulse_level2 = s1;
+        end
+    endcase
+end
+
+// always @(posedge clk or negedge rst_n) begin
+//     if (~rst_n)
+//         data_out <= 0;
+//     else if (pulse_level1 == s2 && data_in == 0)
+//         begin
+//         data_out <= 1;
+//         end
+//     else
+//         data_out <= 0;
+// end
+
+always @(*) begin
+    if (~rst_n)
+        data_out = 0;
+    else if (pulse_level1 == s2 && data_in == 0)
+        data_out = 1;
+    else
+        data_out = 0;
+end
+
+endmodule
+"
+RTL_serial2parallel,RTLLM,"
+module serial2parallel(
+	input clk,
+	input rst_n,
+	input din_serial,
+	input din_valid,
+	output reg [7:0]dout_parallel,
+	output reg dout_valid
+);
+
+	reg[7:0]din_tmp;
+	reg[3:0]cnt;
+	
+	always@(posedge clk or negedge rst_n)begin
+		if(!rst_n)
+			cnt <= 0;
+		else if(din_valid)
+			cnt <= (cnt == 4'd8)?0:cnt+1'b1;
+		else	
+			cnt <= 0;
+	end
+	
+	always@(posedge clk or negedge rst_n)begin
+		if(!rst_n)
+			din_tmp <= 8'b0;
+		else if(din_valid && cnt <= 4'd7)
+			din_tmp <= {din_tmp[6:0],din_serial};
+	
+	end 
+	
+	always@(posedge clk or negedge rst_n)begin
+		if(!rst_n)begin
+			dout_valid <= 1'b0;
+			dout_parallel <= 8'b0;
+		end
+		else if(cnt == 4'd8)begin
+			dout_valid <= 1'b1;
+			dout_parallel <= din_tmp;
+		end
+		else begin
+			dout_valid <= 1'b0;
+		end
+	end 
+	
+endmodule
+"
+RTL_synchronizer,RTLLM,"module synchronizer(
+	input 				clk_a	, 
+	input 				clk_b	,   
+	input 				arstn	,
+	input				brstn   ,
+	input		[3:0]	data_in	,
+	input               data_en ,
+
+	output reg  [3:0] 	dataout
+);
+
+reg	[3:0]	data_reg;
+always@(posedge clk_a or negedge arstn)
+begin
+	if(!arstn)	data_reg <= 0;
+		else	data_reg <= data_in;
+end
+reg en_data_reg;	
+always@(posedge clk_a or negedge arstn)
+begin
+	if(!brstn)	en_data_reg <= 0;
+		else	en_data_reg <= data_en;   
+end
+
+reg	en_clap_one;	//1
+reg en_clap_two;	//2
+always@(posedge clk_b or negedge brstn)
+begin
+	if(!brstn)	en_clap_one <= 0;
+		else	en_clap_one <= en_data_reg;	
+end
+always@(posedge clk_b or negedge brstn)
+begin
+	if(!brstn)	en_clap_two <= 0;
+		else	en_clap_two <= en_clap_one;
+end
+
+always@(posedge clk_b or negedge brstn)
+begin
+	if(!brstn)	dataout <= 0;
+		else	dataout <= (en_clap_two) ? data_reg : dataout;
+end
+
+endmodule
+"
+RTL_traffic_light,RTLLM,"`timescale 1ns/1ns
+
+module traffic_light
+    (
+		input rst_n, 
+      input clk, 
+      input pass_request,
+		  output wire[7:0]clock,
+      output reg red,
+		  output reg yellow,
+		  output reg green
+    );
+	
+	parameter 	idle = 2'd0,
+				s1_red = 2'd1,
+				s2_yellow = 2'd2,
+				s3_green = 2'd3;
+	reg [7:0] cnt;
+	reg [1:0] state;
+	reg p_red,p_yellow,p_green;	
+
+
+always @(posedge clk or negedge rst_n) 
+    begin
+        if(!rst_n)
+        begin
+			state <= idle;
+			p_red <= 1'b0;
+			p_green <= 1'b0;
+			p_yellow <= 1'b0;			
+        end
+        else case(state)
+		idle:
+			begin
+				p_red <= 1'b0;
+				p_green <= 1'b0;
+				p_yellow <= 1'b0;
+				state <= s1_red;
+			end
+		s1_red:
+			begin
+				p_red <= 1'b1;
+				p_green <= 1'b0;
+				p_yellow <= 1'b0;
+				if (cnt == 3) 
+					state <= s3_green;
+				else
+					state <= s1_red;
+			end
+		s2_yellow:
+			begin
+				p_red <= 1'b0;
+				p_green <= 1'b0;
+				p_yellow <= 1'b1;
+				if (cnt == 3) 
+					state <= s1_red;
+				else
+					state <= s2_yellow;
+			end
+		s3_green:
+			begin
+				p_red <= 1'b0;
+				p_green <= 1'b1;
+				p_yellow <= 1'b0;
+				if (cnt == 3) 
+					state <= s2_yellow;
+				else
+					state <= s3_green;
+			end
+		endcase
+	end
+ 
+always @(posedge clk or negedge rst_n) 
+      if(!rst_n)
+			cnt <= 7'd10;
+		else if (pass_request&&green&&(cnt>10))
+			cnt <= 7'd10;
+		else if (!green&&p_green)
+			cnt <= 7'd60;
+		else if (!yellow&&p_yellow)
+			cnt <= 7'd5;
+		else if (!red&&p_red)
+			cnt <= 7'd10;	
+		else cnt <= cnt -1;
+ assign clock = cnt;
+
+always @(posedge clk or negedge rst_n) 
+        if(!rst_n)
+			begin
+				yellow <= 1'd0;
+				red <= 1'd0;
+				green <= 1'd0;
+			end
+		else 
+			begin
+				yellow <= p_yellow;
+				red <= p_red;
+				green <= p_green;
+			end		
+
+endmodule
+"
+RTL_width_8to16,RTLLM,"`timescale 1ns/1ns
+module width_8to16(
+	input 				   clk 		,   
+	input 				   rst_n		,
+	input				      valid_in	,
+	input	   [7:0]		   data_in	,
+ 
+ 	output	reg			valid_out,
+	output   reg [15:0]	data_out
+);
+reg 	[7:0]		data_lock;  //data buffer
+reg 				flag	   ;
+//input data buff in data_lock
+always @(posedge clk or negedge rst_n ) begin
+	if(!rst_n) 
+		data_lock <= 'd0;
+	else if(valid_in && !flag)
+		data_lock <= data_in;
+end
+//generate flag
+always @(posedge clk or negedge rst_n ) begin
+	if(!rst_n) 
+		flag <= 'd0;
+	else if(valid_in)
+		flag <= ~flag;
+end
+//generate valid_out
+always @(posedge clk or negedge rst_n ) begin
+	if(!rst_n) 
+		valid_out <= 'd0;
+	else if(valid_in && flag)
+		valid_out <= 1'd1;
+	else
+		valid_out <= 'd0;
+end
+//data stitching 
+always @(posedge clk or negedge rst_n ) begin
+	if(!rst_n) 
+		data_out <= 'd0;
+	else if(valid_in && flag)
+		data_out <= {data_lock, data_in};
+end
+
+endmodule"
+RTL_RAM,RTLLM,"module RAM (
+	input clk,
+	input rst_n,
+	
+	input write_en,
+	input [7:0]write_addr,
+	input [5:0]write_data,
+	
+	input read_en,
+	input [7:0]read_addr,
+	output reg [5:0]read_data
+);
+    
+    //defination
+    reg [7 : 0] RAM [11:0];
+
+    //output 
+    integer i;
+    always@(posedge clk or negedge rst_n)begin
+        if(!rst_n) begin
+               for(i = 0; i < 8; i = i + 1) begin
+                   RAM[i] <= 'd0;
+               end
+        end
+        else if(write_en) 
+            RAM[write_addr] <= write_data;
+    end
+    always@(posedge clk or negedge rst_n)begin
+        if(!rst_n) 
+            read_data <= 'd0;
+        else if(read_en) 
+            read_data <= RAM[read_addr];
+        else 
+            read_data <= 'd0;
+    end
+endmodule
+"
+RTL_ROM,RTLLM,"module ROM (
+    input wire [7:0] addr,        // 8-bit Address input
+    output reg [15:0] dout        // 16-bit Data output
+);
+
+    // Declare a memory array of 256 locations, each 16 bits wide, initialized with fixed data
+    reg [15:0] mem [0:255];
+
+    // Initial block to initialize the ROM with data
+    initial begin
+        mem[0] = 16'hA0A0;
+        mem[1] = 16'hB1B1;
+        mem[2] = 16'hC2C2;
+        mem[3] = 16'hD3D3;
+        // Initialize other memory locations as needed
+    end
+
+    // Combinational logic: Read data from the ROM at the specified address
+    always @(*) begin
+        dout = mem[addr];
+    end
+endmodule"
+RTL_instr_reg,RTLLM,"module instr_reg (
+    input clk,
+    input rst,
+    input [1:0] fetch,
+    input [7:0] data,
+    output [2:0] ins,
+    output [4:0] ad1,
+    output [7:0] ad2
+);
+
+    reg [7:0] ins_p1, ins_p2;
+    reg [2:0] state;
+
+    always @(posedge clk or negedge rst) begin
+        if (!rst) begin
+            ins_p1 <= 8'd0;
+            ins_p2 <= 8'd0;
+        end else begin
+            if (fetch == 2'b01) begin // Fetch operation 1, from REG
+                ins_p1 <= data;
+                ins_p2 <= ins_p2;
+            end else if (fetch == 2'b10) begin // Fetch operation 2, from RAM/ROM
+                ins_p1 <= ins_p1;
+                ins_p2 <= data;
+            end else begin
+                ins_p1 <= ins_p1;
+                ins_p2 <= ins_p2;
+            end
+        end
+    end
+
+    assign ins = ins_p1[7:5]; // High 3 bits, instructions
+    assign ad1 = ins_p1[4:0];  // Low 5 bits, register address
+    assign ad2 = ins_p2;
+endmodule"
+RTL_pe,RTLLM,"module pe(
+    input clk,
+    input rst,
+    input [31:0] a,
+    input [31:0] b,
+
+    output [31:0] c
+);
+
+reg [31:0] cc;
+assign c = cc;
+always@(posedge clk or posedge rst)
+begin
+
+  if(rst)
+  begin
+    cc <= 0;
+  end
+
+  else
+  begin
+    cc <= cc + a*b;
+  end
+
+end
+
+endmodule"
+RTL_square_wave,RTLLM,"module square_wave(
+    input clk,                     
+    input [7:0] freq,           
+    output reg wave_out          
+);
+
+reg [7:0] count;                
+
+initial begin
+    wave_out = 0;  
+    count = 0;     
+end
+
+always @(posedge clk) begin
+    if(count == freq - 1 ) begin      
+        count <= 0;
+        wave_out <=  ~wave_out ;            
+
+    end else begin
+        count <= count + 1;        
+    end
+end
+
+endmodule"

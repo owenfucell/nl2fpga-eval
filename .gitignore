@@ -1,0 +1,11 @@
+keys.cfg
+.env
+__pycache__/
+*.pyc
+eval/work/
+eval/*.log
+eval/eval_*.db
+eval/eval_*.db-wal
+eval/eval_*.db-shm
+scratch/
+eval/eval.db

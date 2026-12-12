@@ -1,0 +1,545 @@
+// 
+// Politecnico di Milano
+// Code created using PandA - Version: PandA 2024.10 - Revision c2ba6936ca2ed63137095fea0b630a1c66e20e63-main - Date 2026-03-16T01:10:48
+// Bambu executed with: /tmp/.mount_bambuiK3Xt3/usr/bin/bambu --top-fname=top_module -Iwork/google_gemini-3-pro-preview_bambu_c__google_gemini-3-flash-preview_fpga/VE_zero/_include top.c 
+// 
+// Send any bug to: panda-info@polimi.it
+// ************************************************************************
+// The following text holds for all the components tagged with PANDA_LGPLv3.
+// They are all part of the BAMBU/PANDA IP LIBRARY.
+// This library is free software; you can redistribute it and/or
+// modify it under the terms of the GNU Lesser General Public
+// License as published by the Free Software Foundation; either
+// version 3 of the License, or (at your option) any later version.
+// 
+// This library is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// Lesser General Public License for more details.
+// 
+// You should have received a copy of the GNU Lesser General Public
+// License along with the PandA framework; see the files COPYING.LIB
+// If not, see <http://www.gnu.org/licenses/>.
+// ************************************************************************
+
+
+`ifdef __ICARUS__
+  `define _SIM_HAVE_CLOG2
+`endif
+`ifdef VERILATOR
+  `define _SIM_HAVE_CLOG2
+`endif
+`ifdef MODEL_TECH
+  `define _SIM_HAVE_CLOG2
+`endif
+`ifdef VCS
+  `define _SIM_HAVE_CLOG2
+`endif
+`ifdef NCVERILOG
+  `define _SIM_HAVE_CLOG2
+`endif
+`ifdef XILINX_SIMULATOR
+  `define _SIM_HAVE_CLOG2
+`endif
+`ifdef XILINX_ISIM
+  `define _SIM_HAVE_CLOG2
+`endif
+
+// This component is part of the BAMBU/PANDA IP LIBRARY
+// Copyright (C) 2004-2024 Politecnico di Milano
+// Author(s): Fabrizio Ferrandi <fabrizio.ferrandi@polimi.it>, Christian Pilato <christian.pilato@polimi.it>
+// License: PANDA_LGPLv3
+`timescale 1ns / 1ps
+module constant_value(out1);
+  parameter BITSIZE_out1=1,
+    value=1'b0;
+  // OUT
+  output [BITSIZE_out1-1:0] out1;
+  assign out1 = value;
+endmodule
+
+// This component is part of the BAMBU/PANDA IP LIBRARY
+// Copyright (C) 2004-2024 Politecnico di Milano
+// Author(s): Fabrizio Ferrandi <fabrizio.ferrandi@polimi.it>
+// License: PANDA_LGPLv3
+`timescale 1ns / 1ps
+module BMEMORY_CTRLN(clock,
+  in1,
+  in2,
+  in3,
+  in4,
+  sel_LOAD,
+  sel_STORE,
+  out1,
+  Min_oe_ram,
+  Mout_oe_ram,
+  Min_we_ram,
+  Mout_we_ram,
+  Min_addr_ram,
+  Mout_addr_ram,
+  M_Rdata_ram,
+  Min_Wdata_ram,
+  Mout_Wdata_ram,
+  Min_data_ram_size,
+  Mout_data_ram_size,
+  M_DataRdy);
+  parameter BITSIZE_in1=1, PORTSIZE_in1=2,
+    BITSIZE_in2=1, PORTSIZE_in2=2,
+    BITSIZE_in3=1, PORTSIZE_in3=2,
+    BITSIZE_in4=1, PORTSIZE_in4=2,
+    BITSIZE_sel_LOAD=1, PORTSIZE_sel_LOAD=2,
+    BITSIZE_sel_STORE=1, PORTSIZE_sel_STORE=2,
+    BITSIZE_out1=1, PORTSIZE_out1=2,
+    BITSIZE_Min_oe_ram=1, PORTSIZE_Min_oe_ram=2,
+    BITSIZE_Min_we_ram=1, PORTSIZE_Min_we_ram=2,
+    BITSIZE_Mout_oe_ram=1, PORTSIZE_Mout_oe_ram=2,
+    BITSIZE_Mout_we_ram=1, PORTSIZE_Mout_we_ram=2,
+    BITSIZE_M_DataRdy=1, PORTSIZE_M_DataRdy=2,
+    BITSIZE_Min_addr_ram=1, PORTSIZE_Min_addr_ram=2,
+    BITSIZE_Mout_addr_ram=1, PORTSIZE_Mout_addr_ram=2,
+    BITSIZE_M_Rdata_ram=8, PORTSIZE_M_Rdata_ram=2,
+    BITSIZE_Min_Wdata_ram=8, PORTSIZE_Min_Wdata_ram=2,
+    BITSIZE_Mout_Wdata_ram=8, PORTSIZE_Mout_Wdata_ram=2,
+    BITSIZE_Min_data_ram_size=1, PORTSIZE_Min_data_ram_size=2,
+    BITSIZE_Mout_data_ram_size=1, PORTSIZE_Mout_data_ram_size=2;
+  // IN
+  input clock;
+  input [(PORTSIZE_in1*BITSIZE_in1)+(-1):0] in1;
+  input [(PORTSIZE_in2*BITSIZE_in2)+(-1):0] in2;
+  input [(PORTSIZE_in3*BITSIZE_in3)+(-1):0] in3;
+  input [PORTSIZE_in4-1:0] in4;
+  input [PORTSIZE_sel_LOAD-1:0] sel_LOAD;
+  input [PORTSIZE_sel_STORE-1:0] sel_STORE;
+  input [PORTSIZE_Min_oe_ram-1:0] Min_oe_ram;
+  input [PORTSIZE_Min_we_ram-1:0] Min_we_ram;
+  input [(PORTSIZE_Min_addr_ram*BITSIZE_Min_addr_ram)+(-1):0] Min_addr_ram;
+  input [(PORTSIZE_M_Rdata_ram*BITSIZE_M_Rdata_ram)+(-1):0] M_Rdata_ram;
+  input [(PORTSIZE_Min_Wdata_ram*BITSIZE_Min_Wdata_ram)+(-1):0] Min_Wdata_ram;
+  input [(PORTSIZE_Min_data_ram_size*BITSIZE_Min_data_ram_size)+(-1):0] Min_data_ram_size;
+  input [PORTSIZE_M_DataRdy-1:0] M_DataRdy;
+  // OUT
+  output [(PORTSIZE_out1*BITSIZE_out1)+(-1):0] out1;
+  output [PORTSIZE_Mout_oe_ram-1:0] Mout_oe_ram;
+  output [PORTSIZE_Mout_we_ram-1:0] Mout_we_ram;
+  output [(PORTSIZE_Mout_addr_ram*BITSIZE_Mout_addr_ram)+(-1):0] Mout_addr_ram;
+  output [(PORTSIZE_Mout_Wdata_ram*BITSIZE_Mout_Wdata_ram)+(-1):0] Mout_Wdata_ram;
+  output [(PORTSIZE_Mout_data_ram_size*BITSIZE_Mout_data_ram_size)+(-1):0] Mout_data_ram_size;
+  
+  parameter max_n_writes = PORTSIZE_sel_STORE > PORTSIZE_Mout_we_ram ? PORTSIZE_sel_STORE : PORTSIZE_Mout_we_ram;
+  parameter max_n_reads = PORTSIZE_sel_LOAD > PORTSIZE_Mout_oe_ram ? PORTSIZE_sel_STORE : PORTSIZE_Mout_oe_ram;
+  parameter max_n_rw = max_n_writes > max_n_reads ? max_n_writes : max_n_reads;
+  wire  [(PORTSIZE_in2*BITSIZE_in2)-1:0] tmp_addr;
+  wire [PORTSIZE_sel_LOAD-1:0] int_sel_LOAD;
+  wire [PORTSIZE_sel_STORE-1:0] int_sel_STORE;
+  assign int_sel_LOAD = sel_LOAD & in4;
+  assign int_sel_STORE = sel_STORE & in4;
+  assign tmp_addr = in2;
+  generate
+  genvar i;
+    for (i=0; i<max_n_rw; i=i+1)
+    begin : L0
+      assign Mout_addr_ram[(i+1)*BITSIZE_Mout_addr_ram-1:i*BITSIZE_Mout_addr_ram] = ((i < PORTSIZE_sel_LOAD && int_sel_LOAD[i]) || (i < PORTSIZE_sel_STORE && int_sel_STORE[i])) ? (tmp_addr[(i+1)*BITSIZE_in2-1:i*BITSIZE_in2]) : Min_addr_ram[(i+1)*BITSIZE_Min_addr_ram-1:i*BITSIZE_Min_addr_ram];
+    end
+    endgenerate
+  assign Mout_oe_ram = int_sel_LOAD | Min_oe_ram;
+  assign Mout_we_ram = int_sel_STORE | Min_we_ram;
+  generate
+    for (i=0; i<max_n_reads; i=i+1)
+    begin : L1
+      assign out1[(i+1)*BITSIZE_out1-1:i*BITSIZE_out1] = M_Rdata_ram[i*BITSIZE_M_Rdata_ram+BITSIZE_out1-1:i*BITSIZE_M_Rdata_ram];
+  end
+  endgenerate
+  generate
+    for (i=0; i<max_n_rw; i=i+1)
+    begin : L2
+      assign Mout_Wdata_ram[(i+1)*BITSIZE_Mout_Wdata_ram-1:i*BITSIZE_Mout_Wdata_ram] = int_sel_STORE[i] ? in1[(i+1)*BITSIZE_in1-1:i*BITSIZE_in1] : Min_Wdata_ram[(i+1)*BITSIZE_Min_Wdata_ram-1:i*BITSIZE_Min_Wdata_ram];
+  end
+  endgenerate
+  generate
+    for (i=0; i<max_n_rw; i=i+1)
+    begin : L3
+      assign Mout_data_ram_size[(i+1)*BITSIZE_Mout_data_ram_size-1:i*BITSIZE_Mout_data_ram_size] = ((i < PORTSIZE_sel_LOAD && int_sel_LOAD[i]) || (i < PORTSIZE_sel_STORE && int_sel_STORE[i])) ? (in3[(i+1)*BITSIZE_in3-1:i*BITSIZE_in3]) : Min_data_ram_size[(i+1)*BITSIZE_Min_data_ram_size-1:i*BITSIZE_Min_data_ram_size];
+    end
+    endgenerate
+
+endmodule
+
+// This component is part of the BAMBU/PANDA IP LIBRARY
+// Copyright (C) 2004-2024 Politecnico di Milano
+// Author(s): Fabrizio Ferrandi <fabrizio.ferrandi@polimi.it>
+// License: PANDA_LGPLv3
+`timescale 1ns / 1ps
+module UUdata_converter_FU(in1,
+  out1);
+  parameter BITSIZE_in1=1,
+    BITSIZE_out1=1;
+  // IN
+  input [BITSIZE_in1-1:0] in1;
+  // OUT
+  output [BITSIZE_out1-1:0] out1;
+  generate
+  if (BITSIZE_out1 <= BITSIZE_in1)
+  begin
+    assign out1 = in1[BITSIZE_out1-1:0];
+  end
+  else
+  begin
+    assign out1 = {{(BITSIZE_out1-BITSIZE_in1){1'b0}},in1};
+  end
+  endgenerate
+endmodule
+
+// Datapath RTL description for top_module
+// This component has been derived from the input source code and so it does not fall under the copyright of PandA framework, but it follows the input source code copyright, and may be aggregated with components of the BAMBU/PANDA IP LIBRARY.
+// Author(s): Component automatically generated by bambu
+// License: THIS COMPONENT IS PROVIDED "AS IS" AND WITHOUT ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF MERCHANTIBILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+`timescale 1ns / 1ps
+module datapath_top_module(clock,
+  reset,
+  in_port_zero,
+  M_Rdata_ram,
+  M_DataRdy,
+  Min_oe_ram,
+  Min_we_ram,
+  Min_addr_ram,
+  Min_Wdata_ram,
+  Min_data_ram_size,
+  Mout_oe_ram,
+  Mout_we_ram,
+  Mout_addr_ram,
+  Mout_Wdata_ram,
+  Mout_data_ram_size,
+  fuselector_BMEMORY_CTRLN_3_i0_LOAD,
+  fuselector_BMEMORY_CTRLN_3_i0_STORE);
+  // IN
+  input clock;
+  input reset;
+  input [31:0] in_port_zero;
+  input [15:0] M_Rdata_ram;
+  input [1:0] M_DataRdy;
+  input [1:0] Min_oe_ram;
+  input [1:0] Min_we_ram;
+  input [63:0] Min_addr_ram;
+  input [15:0] Min_Wdata_ram;
+  input [7:0] Min_data_ram_size;
+  input fuselector_BMEMORY_CTRLN_3_i0_LOAD;
+  input fuselector_BMEMORY_CTRLN_3_i0_STORE;
+  // OUT
+  output [1:0] Mout_oe_ram;
+  output [1:0] Mout_we_ram;
+  output [63:0] Mout_addr_ram;
+  output [15:0] Mout_Wdata_ram;
+  output [7:0] Mout_data_ram_size;
+  // Component and signal declarations
+  wire null_out_signal_BMEMORY_CTRLN_3_i0_out1_0;
+  wire null_out_signal_BMEMORY_CTRLN_3_i0_out1_1;
+  wire [7:0] out_const_0;
+  wire [4:0] out_const_1;
+  wire out_const_2;
+  wire [3:0] out_conv_out_const_1_5_4;
+  wire [7:0] out_uu_conv_conn_obj_0_UUdata_converter_FU_uu_conv_0;
+  
+  BMEMORY_CTRLN #(.BITSIZE_in1(8),
+    .PORTSIZE_in1(2),
+    .BITSIZE_in2(32),
+    .PORTSIZE_in2(2),
+    .BITSIZE_in3(4),
+    .PORTSIZE_in3(2),
+    .BITSIZE_in4(1),
+    .PORTSIZE_in4(2),
+    .BITSIZE_sel_LOAD(1),
+    .PORTSIZE_sel_LOAD(2),
+    .BITSIZE_sel_STORE(1),
+    .PORTSIZE_sel_STORE(2),
+    .BITSIZE_out1(1),
+    .PORTSIZE_out1(2),
+    .BITSIZE_Min_oe_ram(1),
+    .PORTSIZE_Min_oe_ram(2),
+    .BITSIZE_Min_we_ram(1),
+    .PORTSIZE_Min_we_ram(2),
+    .BITSIZE_Mout_oe_ram(1),
+    .PORTSIZE_Mout_oe_ram(2),
+    .BITSIZE_Mout_we_ram(1),
+    .PORTSIZE_Mout_we_ram(2),
+    .BITSIZE_M_DataRdy(1),
+    .PORTSIZE_M_DataRdy(2),
+    .BITSIZE_Min_addr_ram(32),
+    .PORTSIZE_Min_addr_ram(2),
+    .BITSIZE_Mout_addr_ram(32),
+    .PORTSIZE_Mout_addr_ram(2),
+    .BITSIZE_M_Rdata_ram(8),
+    .PORTSIZE_M_Rdata_ram(2),
+    .BITSIZE_Min_Wdata_ram(8),
+    .PORTSIZE_Min_Wdata_ram(2),
+    .BITSIZE_Mout_Wdata_ram(8),
+    .PORTSIZE_Mout_Wdata_ram(2),
+    .BITSIZE_Min_data_ram_size(4),
+    .PORTSIZE_Min_data_ram_size(2),
+    .BITSIZE_Mout_data_ram_size(4),
+    .PORTSIZE_Mout_data_ram_size(2)) BMEMORY_CTRLN_3_i0 (.out1({null_out_signal_BMEMORY_CTRLN_3_i0_out1_1,
+      null_out_signal_BMEMORY_CTRLN_3_i0_out1_0}),
+    .Mout_oe_ram(Mout_oe_ram),
+    .Mout_we_ram(Mout_we_ram),
+    .Mout_addr_ram(Mout_addr_ram),
+    .Mout_Wdata_ram(Mout_Wdata_ram),
+    .Mout_data_ram_size(Mout_data_ram_size),
+    .clock(clock),
+    .in1({8'b00000000,
+      out_uu_conv_conn_obj_0_UUdata_converter_FU_uu_conv_0}),
+    .in2({32'b00000000000000000000000000000000,
+      in_port_zero}),
+    .in3({4'b0000,
+      out_conv_out_const_1_5_4}),
+    .in4({1'b0,
+      out_const_2}),
+    .sel_LOAD({1'b0,
+      fuselector_BMEMORY_CTRLN_3_i0_LOAD}),
+    .sel_STORE({1'b0,
+      fuselector_BMEMORY_CTRLN_3_i0_STORE}),
+    .Min_oe_ram(Min_oe_ram),
+    .Min_we_ram(Min_we_ram),
+    .Min_addr_ram(Min_addr_ram),
+    .M_Rdata_ram(M_Rdata_ram),
+    .Min_Wdata_ram(Min_Wdata_ram),
+    .Min_data_ram_size(Min_data_ram_size),
+    .M_DataRdy(M_DataRdy));
+  UUdata_converter_FU #(.BITSIZE_in1(8),
+    .BITSIZE_out1(8)) UUdata_converter_FU_uu_conv_0 (.out1(out_uu_conv_conn_obj_0_UUdata_converter_FU_uu_conv_0),
+    .in1(out_const_0));
+  constant_value #(.BITSIZE_out1(8),
+    .value(8'b00000000)) const_0 (.out1(out_const_0));
+  constant_value #(.BITSIZE_out1(5),
+    .value(5'b01000)) const_1 (.out1(out_const_1));
+  constant_value #(.BITSIZE_out1(1),
+    .value(1'b1)) const_2 (.out1(out_const_2));
+  UUdata_converter_FU #(.BITSIZE_in1(5),
+    .BITSIZE_out1(4)) conv_out_const_1_5_4 (.out1(out_conv_out_const_1_5_4),
+    .in1(out_const_1));
+
+endmodule
+
+// FSM based controller description for top_module
+// This component has been derived from the input source code and so it does not fall under the copyright of PandA framework, but it follows the input source code copyright, and may be aggregated with components of the BAMBU/PANDA IP LIBRARY.
+// Author(s): Component automatically generated by bambu
+// License: THIS COMPONENT IS PROVIDED "AS IS" AND WITHOUT ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF MERCHANTIBILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+`timescale 1ns / 1ps
+module controller_top_module(done_port,
+  fuselector_BMEMORY_CTRLN_3_i0_LOAD,
+  fuselector_BMEMORY_CTRLN_3_i0_STORE,
+  clock,
+  reset,
+  start_port);
+  // IN
+  input clock;
+  input reset;
+  input start_port;
+  // OUT
+  output done_port;
+  output fuselector_BMEMORY_CTRLN_3_i0_LOAD;
+  output fuselector_BMEMORY_CTRLN_3_i0_STORE;
+  parameter [1:0] S_0 = 2'b01,
+    S_1 = 2'b10;
+  reg [1:0] _present_state=S_0, _next_state;
+  reg done_port;
+  reg fuselector_BMEMORY_CTRLN_3_i0_LOAD;
+  reg fuselector_BMEMORY_CTRLN_3_i0_STORE;
+  
+  always @(posedge clock)
+    if (reset == 1'b0) _present_state <= S_0;
+    else _present_state <= _next_state;
+  
+  always @(*)
+  begin
+    done_port = 1'b0;
+    fuselector_BMEMORY_CTRLN_3_i0_LOAD = 1'b0;
+    fuselector_BMEMORY_CTRLN_3_i0_STORE = 1'b0;
+    case (_present_state)
+      S_0 :
+        if(start_port == 1'b1)
+        begin
+          fuselector_BMEMORY_CTRLN_3_i0_STORE = 1'b1;
+          _next_state = S_1;
+          done_port = 1'b1;
+        end
+        else
+        begin
+          _next_state = S_0;
+        end
+      S_1 :
+        begin
+          _next_state = S_0;
+        end
+      default :
+        begin
+          _next_state = S_0;
+        end
+    endcase
+  end
+endmodule
+
+// This component is part of the BAMBU/PANDA IP LIBRARY
+// Copyright (C) 2004-2024 Politecnico di Milano
+// Author(s): Marco Lattuada <marco.lattuada@polimi.it>
+// License: PANDA_LGPLv3
+`timescale 1ns / 1ps
+module flipflop_AR(clock,
+  reset,
+  in1,
+  out1);
+  parameter BITSIZE_in1=1,
+    BITSIZE_out1=1;
+  // IN
+  input clock;
+  input reset;
+  input in1;
+  // OUT
+  output out1;
+  
+  reg reg_out1 =0;
+  assign out1 = reg_out1;
+  always @(posedge clock or negedge reset)
+    if (reset == 1'b0)
+      reg_out1 <= {BITSIZE_out1{1'b0}};
+    else
+      reg_out1 <= in1;
+endmodule
+
+// Top component for top_module
+// This component has been derived from the input source code and so it does not fall under the copyright of PandA framework, but it follows the input source code copyright, and may be aggregated with components of the BAMBU/PANDA IP LIBRARY.
+// Author(s): Component automatically generated by bambu
+// License: THIS COMPONENT IS PROVIDED "AS IS" AND WITHOUT ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF MERCHANTIBILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+`timescale 1ns / 1ps
+module _top_module(clock,
+  reset,
+  start_port,
+  done_port,
+  zero,
+  M_Rdata_ram,
+  M_DataRdy,
+  Min_oe_ram,
+  Min_we_ram,
+  Min_addr_ram,
+  Min_Wdata_ram,
+  Min_data_ram_size,
+  Mout_oe_ram,
+  Mout_we_ram,
+  Mout_addr_ram,
+  Mout_Wdata_ram,
+  Mout_data_ram_size);
+  // IN
+  input clock;
+  input reset;
+  input start_port;
+  input [31:0] zero;
+  input [15:0] M_Rdata_ram;
+  input [1:0] M_DataRdy;
+  input [1:0] Min_oe_ram;
+  input [1:0] Min_we_ram;
+  input [63:0] Min_addr_ram;
+  input [15:0] Min_Wdata_ram;
+  input [7:0] Min_data_ram_size;
+  // OUT
+  output done_port;
+  output [1:0] Mout_oe_ram;
+  output [1:0] Mout_we_ram;
+  output [63:0] Mout_addr_ram;
+  output [15:0] Mout_Wdata_ram;
+  output [7:0] Mout_data_ram_size;
+  // Component and signal declarations
+  wire done_delayed_REG_signal_in;
+  wire done_delayed_REG_signal_out;
+  wire fuselector_BMEMORY_CTRLN_3_i0_LOAD;
+  wire fuselector_BMEMORY_CTRLN_3_i0_STORE;
+  
+  controller_top_module Controller_i (.done_port(done_delayed_REG_signal_in),
+    .fuselector_BMEMORY_CTRLN_3_i0_LOAD(fuselector_BMEMORY_CTRLN_3_i0_LOAD),
+    .fuselector_BMEMORY_CTRLN_3_i0_STORE(fuselector_BMEMORY_CTRLN_3_i0_STORE),
+    .clock(clock),
+    .reset(reset),
+    .start_port(start_port));
+  datapath_top_module Datapath_i (.Mout_oe_ram(Mout_oe_ram),
+    .Mout_we_ram(Mout_we_ram),
+    .Mout_addr_ram(Mout_addr_ram),
+    .Mout_Wdata_ram(Mout_Wdata_ram),
+    .Mout_data_ram_size(Mout_data_ram_size),
+    .clock(clock),
+    .reset(reset),
+    .in_port_zero(zero),
+    .M_Rdata_ram(M_Rdata_ram),
+    .M_DataRdy(M_DataRdy),
+    .Min_oe_ram(Min_oe_ram),
+    .Min_we_ram(Min_we_ram),
+    .Min_addr_ram(Min_addr_ram),
+    .Min_Wdata_ram(Min_Wdata_ram),
+    .Min_data_ram_size(Min_data_ram_size),
+    .fuselector_BMEMORY_CTRLN_3_i0_LOAD(fuselector_BMEMORY_CTRLN_3_i0_LOAD),
+    .fuselector_BMEMORY_CTRLN_3_i0_STORE(fuselector_BMEMORY_CTRLN_3_i0_STORE));
+  flipflop_AR #(.BITSIZE_in1(1),
+    .BITSIZE_out1(1)) done_delayed_REG (.out1(done_delayed_REG_signal_out),
+    .clock(clock),
+    .reset(reset),
+    .in1(done_delayed_REG_signal_in));
+  // io-signal post fix
+  assign done_port = done_delayed_REG_signal_out;
+
+endmodule
+
+// Minimal interface for function: top_module
+// This component has been derived from the input source code and so it does not fall under the copyright of PandA framework, but it follows the input source code copyright, and may be aggregated with components of the BAMBU/PANDA IP LIBRARY.
+// Author(s): Component automatically generated by bambu
+// License: THIS COMPONENT IS PROVIDED "AS IS" AND WITHOUT ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF MERCHANTIBILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+`timescale 1ns / 1ps
+module top_module(clock,
+  reset,
+  start_port,
+  zero,
+  M_Rdata_ram,
+  M_DataRdy,
+  done_port,
+  Mout_oe_ram,
+  Mout_we_ram,
+  Mout_addr_ram,
+  Mout_Wdata_ram,
+  Mout_data_ram_size);
+  // IN
+  input clock;
+  input reset;
+  input start_port;
+  input [31:0] zero;
+  input [15:0] M_Rdata_ram;
+  input [1:0] M_DataRdy;
+  // OUT
+  output done_port;
+  output [1:0] Mout_oe_ram;
+  output [1:0] Mout_we_ram;
+  output [63:0] Mout_addr_ram;
+  output [15:0] Mout_Wdata_ram;
+  output [7:0] Mout_data_ram_size;
+  // Component and signal declarations
+  
+  _top_module _top_module_i0 (.done_port(done_port),
+    .Mout_oe_ram(Mout_oe_ram),
+    .Mout_we_ram(Mout_we_ram),
+    .Mout_addr_ram(Mout_addr_ram),
+    .Mout_Wdata_ram(Mout_Wdata_ram),
+    .Mout_data_ram_size(Mout_data_ram_size),
+    .clock(clock),
+    .reset(reset),
+    .start_port(start_port),
+    .zero(zero),
+    .M_Rdata_ram(M_Rdata_ram),
+    .M_DataRdy(M_DataRdy),
+    .Min_oe_ram({1'b0,
+      1'b0}),
+    .Min_we_ram({1'b0,
+      1'b0}),
+    .Min_addr_ram({32'b00000000000000000000000000000000,
+      32'b00000000000000000000000000000000}),
+    .Min_Wdata_ram({8'b00000000,
+      8'b00000000}),
+    .Min_data_ram_size({4'b0000,
+      4'b0000}));
+
+endmodule
+
+
