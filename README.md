@@ -48,6 +48,8 @@ analysis/
   analyze_fpga.py       per-configuration summaries and the failure taxonomy
   analyze_sim_failures.py   simulation failure categories
   rerun_hls.py          the HLS C re-run (see below)
+  hls_fmax.py           f_max of the re-run HLS C designs (pipeline's own search)
+  pin_budget.py         usable package I/O, measured with NextPNR
 ```
 
 ## Reproducing
@@ -71,6 +73,9 @@ python eval_and_repair.py ../data/generations/*.csv ../bench/golden_eval.csv --n
 Repair rounds call an LLM through OpenRouter. They are off with `--no-repair`; otherwise pass `--api-key` or set `OPENROUTER_API_KEY`.
 
 ## HLS C correction
+
+**The published paper's HLS C FPGA results are wrong; see [ERRATUM.md](ERRATUM.md)** for every affected table and sentence, with published and corrected values.
+
 
 The first FPGA runs for HLS C contained two bugs, and both are fixed in `eval/test_synth.py` in this release.
 

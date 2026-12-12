@@ -472,6 +472,14 @@ Each file was copied from the evaluation working tree; absolute work paths (`/ho
 | `data/results/hls_rerun/converted/google_gemini-3-pro-preview_bambu_c__openai_gpt-5.4/RTL_square_wave/array_ref_428605.mem` | `22dbe6b7b70a64966e31813e597db3e863492d341bee2fb05c0e8864773387af` |
 | `data/results/hls_rerun/converted/google_gemini-3-pro-preview_bambu_c__openai_gpt-5.4/RTL_edge_detect/top_module.v` | `ccbeec5dac5fd877f1043a36920370e0d5223c9e98416479384f839ccd41f59d` |
 | `data/results/hls_rerun/converted/google_gemini-3-pro-preview_bambu_c__openai_gpt-5.4/RTL_edge_detect/array_ref_428580.mem` | `22dbe6b7b70a64966e31813e597db3e863492d341bee2fb05c0e8864773387af` |
+| `data/results/hls_rerun/hls_rerun_fmax.json` | `08b9476646bf2720b9e3cec40dc0f6486f89cf51c347d4ad5689cb60ec839aa3` |
+| `README.md` | `0a65d030fbc3951246b54294fe2f04fb084d791e90fbc7b519ed413cb7f32e9a` |
+| `ERRATUM.md` | `287fb967640946bac0208f9bd82dca03b5abba3eede3094885fe6de1476bd989` |
+| `LICENSE` | `7331fdd15c652e8652b37f1d4391d07d7cfd9c707ddd4b6eab6a62df87652453` |
+| `.gitignore` | `71479406e308e1c7c58cee0c28ab3b6d24926b015fa7f18992c944e781423117` |
+| `bench/verilogeval/LICENSE` | `57ba983be500462670e5e6de0655ed6fb0a30b4b17be8030ec935bb514b562d1` |
+| `analysis/hls_fmax.py` | `87b5c23f21f64b49619c550f12f902f82ab3e11764d179c7d9ef6fb6a06da486` |
+| `analysis/pin_budget.py` | `14c5404257d37830149b5f227acf5330971ed7365d081ae39dc65e217d835bdf` |
 | `analysis/rerun_fpga.py` | `8bfb52f8f5d3bba2b9d1c97ea8db80734bcba8f87ac3d8158545a45f5f96ec23` |
 | `analysis/mkrerunspec.py` | `291e38c3d05ed23489144e272ae988f165f4960c28ee46fec395b30403a4cfc6` |
-| `analysis/paper_numbers.py` | `612c2793786d9ae49b6886600a0ce9d1673736e4f93e8f165fe9ac6ecff710bf` |
+| `analysis/paper_numbers.py` | `e9b397bb15f89edb6431d2649e578f86a4928b8f1a905bf9a278e2479f4636ff` |

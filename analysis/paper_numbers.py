@@ -261,5 +261,143 @@ for I in IRS:
             cnt[k[1]] += 1
     out["agreement"][I] = [sum(1 for t in tasks if cnt[t] == m) for m in (3, 2, 1, 0)]
 
+# ---- erratum to the published paper ------------------------------------------------------
+# Each entry: the value printed in the camera-ready, recomputed here from the stores as they
+# were (asserted equal), and the value after the HLS C correction above.
+def rate(n, d):
+    return round(100.0 * n / d, 1)
+
+
+def umed(xs):                                           # Table IV's median: the upper middle element
+    s = sorted(xs)
+    return s[len(s) // 2]
+
+
+b0, _, _ = load("eval_base_ice40.db")                   # the stores as published (no correction)
+h0, _, _ = load("eval_harness_ice40.db")
+e0, _, _ = load("eval_harness_ecp5.db")
+fmx = {(x["csv"], x["task"]): x for x in json.load(open(os.path.join(FIG, "hls_rerun_fmax.json")))}
+assert sorted(fmx) == hls_keys and all(x["pass"] for x in fmx.values())
+for x in hr:                                            # two independent re-runs agree on resources
+    y = fmx[(x["csv"], x["task"])]
+    assert (y["dut_lut"], y["dut_ff"], y["dut_carry"], y["dut_bram"]) == (x["lut"], x["ff"], x["carry"], x["bram"])
+er = {}
+MODELS = (("Claude", "claude"), ("Gemini", "flash"), ("GPT", "gpt"))
+
+
+def model_of(s):
+    t = s.replace("gemini-3-pro-preview", "")
+    return next(m for m, pat in MODELS if pat in t)
+
+
+# Table I: HLS C rows and the All-LLM row
+def table1(B, H, E):
+    rows = {}
+    for m, _ in MODELS:
+        ks = [k for k in llm if ir(k[0]) == "bambu_c" and model_of(k[0]) == m and B[k]["sim_pass"] == 1]
+        rows["HLS C " + m] = [len(ks)] + [sum(1 for k in ks if S[k]["fpga_pass"] == 1) for S in (B, H, E)]
+    ks = [k for k in llm if B[k]["sim_pass"] == 1]
+    rows["All LLM"] = [len(ks)] + [sum(1 for k in ks if S[k]["fpga_pass"] == 1) for S in (B, H, E)]
+    return rows
+
+
+er["table1"] = {"published": table1(b0, h0, e0), "corrected": table1(b, h, e)}
+assert er["table1"]["published"] == {"HLS C Claude": [20, 13, 13, 13], "HLS C Gemini": [6, 2, 2, 2],
+                                     "HLS C GPT": [7, 3, 3, 3], "All LLM": [1827, 1581, 1782, 1784]}
+
+
+# Table II: attributed cause of every iCE40 failure, as generated and harnessed
+def table2(B, H):
+    def tally(S):
+        c = collections.Counter(r["fpga_fail_kind"] or "unknown" for r in S.values() if r["fpga_pass"] == 0)
+        return [c["io_exhaustion"], c["latch_in_always_comb"], c["syntax_error"], c["comb_loop"], c["timing_fail"],
+                c["other"], c["unknown"], sum(c.values())]
+    return {"as_generated": tally(B), "harnessed": tally(H),
+            "rows": ["pin budget", "latch", "did not parse", "comb loop", "timing", "other tool error", "unclassified", "total"]}
+
+
+er["table2"] = {"published": table2(b0, h0), "corrected": table2(b, h)}
+assert er["table2"]["published"]["as_generated"] == [233, 11, 9, 8, 0, 17, 5, 283]
+assert er["table2"]["published"]["harnessed"] == [0, 11, 9, 8, 7, 17, 5, 57]
+
+
+# Table IV: HLS C row (designs implemented through the harness)
+def table4_hls(H, fm):
+    ks = [k for k in llm if ir(k[0]) == "bambu_c" and H[k]["fpga_pass"] == 1]
+    f = [fm[k] for k in ks if fm.get(k)]
+    return {"n": len(ks), "lut_med": umed(H[k]["dut_lut"] or 0 for k in ks), "ff_med": umed(H[k]["dut_ff"] or 0 for k in ks),
+            "carry_pct": rate(sum(1 for k in ks if (H[k]["dut_carry"] or 0) > 0), len(ks)),
+            "bram": sum(1 for k in ks if (H[k]["dut_bram"] or 0) > 0), "dsp": sum(1 for k in ks if (H[k]["dut_dsp"] or 0) > 0),
+            "fmax_med": round(umed(f), 1) if f else None, "fmax_ge50": sum(v >= 50 for v in f), "fmax_n": len(f)}
+
+
+er["table4_hls"] = {"published": table4_hls(h0, {k: h0[k]["fmax_constrained_mhz"] for k in h0}),
+                    "corrected": table4_hls(h, {k: v["fmax_constrained_mhz"] for k, v in fmx.items()})}
+p4 = er["table4_hls"]["published"]
+assert (p4["n"], p4["lut_med"], p4["ff_med"], p4["carry_pct"], p4["bram"], p4["dsp"], p4["fmax_med"]) == (18, 0, 0, 0.0, 0, 0, None), p4
+# the other rows' f_max use the same definition: Verilog 141 MHz as printed
+assert round(umed(h0[k]["fmax_constrained_mhz"] for k in llm if ir(k[0]) == "verilog" and h0[k]["fpga_pass"] == 1
+                  and h0[k]["fmax_constrained_mhz"])) == 141
+
+
+# Hard blocks over the designs that place as generated (the paper's 1,739)
+def bare_blocks(B):
+    ks = [k for k in B if B[k]["fpga_pass"] == 1]
+    return {"n": len(ks), "bram": sum(1 for k in ks if (B[k]["dut_bram"] or 0) > 0),
+            "dsp": sum(1 for k in ks if (B[k]["dut_dsp"] or 0) > 0), "spram": sum(1 for k in ks if (B[k]["dut_spram"] or 0) > 0),
+            "carry": sum(1 for k in ks if (B[k]["dut_carry"] or 0) > 0), "over10": sum(1 for k in ks if (B[k]["dut_lut"] or 0) > 528),
+            "carry_pct": rate(sum(1 for k in ks if (B[k]["dut_carry"] or 0) > 0), len(ks)),
+            "under10_pct": rate(sum(1 for k in ks if (B[k]["dut_lut"] or 0) <= 528), len(ks))}
+
+
+er["bare_blocks"] = {"published": bare_blocks(b0), "corrected": bare_blocks(b)}
+assert {k: er["bare_blocks"]["published"][k] for k in ("n", "bram", "dsp", "spram", "carry_pct", "over10", "under10_pct")} == \
+    {"n": 1739, "bram": 0, "dsp": 0, "spram": 0, "carry_pct": 16.7, "over10": 8, "under10_pct": 99.5}
+er["harness_blocks"] = {k: out["hardblock"][k] for k in ("n", "bram", "bram_who", "dsp")}
+
+
+# Pin-budget failures by task
+def pin_tasks(B):
+    per = collections.Counter()                         # task -> LLM model-IR combinations failing on pins
+    alltasks = set()
+    for k, r in B.items():
+        if r["fpga_fail_kind"] == "io_exhaustion":
+            alltasks.add(k[1])
+            if ir(k[0]) != "golden":
+                per[k[1]] += 1
+    # does every design of the task that reaches place-and-route fail on pins?
+    every = sum(1 for t in alltasks if all(B[k]["fpga_fail_kind"] == "io_exhaustion"
+                                           for k in B if k[1] == t and B[k]["sim_pass"] == 1))
+    nonhls = {k[1] for k, r in B.items() if r["fpga_fail_kind"] == "io_exhaustion" and ir(k[0]) != "bambu_c"}
+    return {"tasks": len(alltasks), "tasks_without_hls": len(nonhls), "three_plus": sum(v >= 3 for v in per.values()),
+            "every_design_fails": every}
+
+
+er["pin_tasks"] = {"published": pin_tasks(b0), "corrected": pin_tasks(b)}
+assert er["pin_tasks"]["published"]["tasks"] == 33
+
+
+# Simplicity-bias gap (LLM vs reference), as generated and harnessed, in percentage points
+def gap(B, H):
+    ks = [k for k in llm if B[k]["sim_pass"] == 1]
+    g = [k for k in B if ir(k[0]) == "golden"]
+    out_ = {}
+    for name, S in (("as_generated", B), ("harnessed", H)):
+        a = 100.0 * sum(1 for k in ks if S[k]["fpga_pass"] == 1) / len(ks)
+        r = 100.0 * sum(1 for k in g if S[k]["fpga_pass"] == 1) / len(g)
+        out_[name] = [round(a, 1), round(r, 1), round(round(a, 1) - round(r, 1), 1)]
+    return out_
+
+
+er["gap"] = {"published": gap(b0, h0), "corrected": gap(b, h)}
+assert er["gap"]["published"] == {"as_generated": [86.5, 81.0, 5.5], "harnessed": [97.5, 93.8, 3.7]}
+
+# Model ratio within HLS C (simulation; not affected by the FPGA bug): printed 3.2x
+s_ = out["simrate"]["bambu_c"]
+hi_, lo_ = max(s_.values(), key=lambda v: v[0] / v[1]), min(s_.values(), key=lambda v: v[0] / v[1])
+er["hls_model_ratio"] = {"published": 3.2, "from_records": round((hi_[0] / hi_[1]) / (lo_[0] / lo_[1]), 2),
+                         "from_rounded_rates": round(round(100 * hi_[0] / hi_[1], 1) / round(100 * lo_[0] / lo_[1], 1), 2)}
+out["erratum"] = er
+
 json.dump(out, sys.stdout, indent=1, sort_keys=True)
 print()
