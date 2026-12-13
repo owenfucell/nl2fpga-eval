@@ -1,0 +1,474 @@
+[
+ {
+  "ir": "bambu_c",
+  "task": "RTL_counter_12",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "testbench reported pass",
+  "notes": []
+ },
+ {
+  "ir": "bambu_c",
+  "task": "RTL_counter_12",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "testbench reported a failure",
+  "notes": []
+ },
+ {
+  "ir": "bambu_c",
+  "task": "VE_count15",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "bambu_c",
+  "task": "VE_count15",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "382 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "bambu_c",
+  "task": "VE_dff",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 121 samples",
+  "notes": []
+ },
+ {
+  "ir": "bambu_c",
+  "task": "VE_dff",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "118 mismatches in 121 samples",
+  "notes": []
+ },
+ {
+  "ir": "bambu_c",
+  "task": "VE_hadd",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 200 samples",
+  "notes": []
+ },
+ {
+  "ir": "bambu_c",
+  "task": "VE_hadd",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "117 mismatches in 200 samples",
+  "notes": []
+ },
+ {
+  "ir": "bluespec",
+  "task": "VE_count15",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "bluespec",
+  "task": "VE_count15",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "382 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "bluespec",
+  "task": "VE_dff",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 121 samples",
+  "notes": []
+ },
+ {
+  "ir": "bluespec",
+  "task": "VE_dff",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "118 mismatches in 121 samples",
+  "notes": []
+ },
+ {
+  "ir": "bluespec",
+  "task": "VE_hadd",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 200 samples",
+  "notes": [
+   "fast clock on CLK"
+  ]
+ },
+ {
+  "ir": "bluespec",
+  "task": "VE_hadd",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "117 mismatches in 200 samples",
+  "notes": [
+   "fast clock on CLK"
+  ]
+ },
+ {
+  "ir": "bluespec",
+  "task": "VE_vector4",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 100 samples",
+  "notes": [
+   "in->put_x",
+   "out->result",
+   "fast clock on CLK"
+  ]
+ },
+ {
+  "ir": "bluespec",
+  "task": "VE_vector4",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "48 mismatches in 100 samples",
+  "notes": [
+   "in->put_x",
+   "out->result",
+   "fast clock on CLK"
+  ]
+ },
+ {
+  "ir": "chisel",
+  "task": "RTL_counter_12",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "testbench reported pass",
+  "notes": []
+ },
+ {
+  "ir": "chisel",
+  "task": "RTL_counter_12",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "testbench reported a failure",
+  "notes": []
+ },
+ {
+  "ir": "chisel",
+  "task": "VE_count15",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "chisel",
+  "task": "VE_count15",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "382 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "chisel",
+  "task": "VE_dff",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 121 samples",
+  "notes": [
+   "tied reset=0"
+  ]
+ },
+ {
+  "ir": "chisel",
+  "task": "VE_dff",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "118 mismatches in 121 samples",
+  "notes": [
+   "tied reset=0"
+  ]
+ },
+ {
+  "ir": "chisel",
+  "task": "VE_hadd",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 200 samples",
+  "notes": [
+   "fast clock on clock"
+  ]
+ },
+ {
+  "ir": "chisel",
+  "task": "VE_hadd",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "117 mismatches in 200 samples",
+  "notes": [
+   "fast clock on clock"
+  ]
+ },
+ {
+  "ir": "pymtl3",
+  "task": "RTL_counter_12",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "testbench reported pass",
+  "notes": []
+ },
+ {
+  "ir": "pymtl3",
+  "task": "RTL_counter_12",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "testbench reported a failure",
+  "notes": []
+ },
+ {
+  "ir": "pymtl3",
+  "task": "VE_count15",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "pymtl3",
+  "task": "VE_count15",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "382 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "pymtl3",
+  "task": "VE_dff",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 121 samples",
+  "notes": [
+   "tied reset=0"
+  ]
+ },
+ {
+  "ir": "pymtl3",
+  "task": "VE_dff",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "118 mismatches in 121 samples",
+  "notes": [
+   "tied reset=0"
+  ]
+ },
+ {
+  "ir": "pymtl3",
+  "task": "VE_hadd",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 200 samples",
+  "notes": [
+   "fast clock on clk"
+  ]
+ },
+ {
+  "ir": "pymtl3",
+  "task": "VE_hadd",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "117 mismatches in 200 samples",
+  "notes": [
+   "fast clock on clk"
+  ]
+ },
+ {
+  "ir": "pymtl3",
+  "task": "VE_vector4",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 100 samples",
+  "notes": [
+   "in->in_",
+   "fast clock on clk"
+  ]
+ },
+ {
+  "ir": "pymtl3",
+  "task": "VE_vector4",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "48 mismatches in 100 samples",
+  "notes": [
+   "in->in_",
+   "fast clock on clk"
+  ]
+ },
+ {
+  "ir": "verilog",
+  "task": "VE_count15",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "verilog",
+  "task": "VE_count15",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "382 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "verilog",
+  "task": "VE_dff",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 121 samples",
+  "notes": []
+ },
+ {
+  "ir": "verilog",
+  "task": "VE_dff",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "118 mismatches in 121 samples",
+  "notes": []
+ },
+ {
+  "ir": "verilog",
+  "task": "VE_hadd",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 200 samples",
+  "notes": []
+ },
+ {
+  "ir": "verilog",
+  "task": "VE_hadd",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "117 mismatches in 200 samples",
+  "notes": []
+ },
+ {
+  "ir": "vhdl",
+  "task": "VE_count15",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "vhdl",
+  "task": "VE_count15",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "382 mismatches in 421 samples",
+  "notes": []
+ },
+ {
+  "ir": "vhdl",
+  "task": "VE_dff",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 121 samples",
+  "notes": []
+ },
+ {
+  "ir": "vhdl",
+  "task": "VE_dff",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "118 mismatches in 121 samples",
+  "notes": []
+ },
+ {
+  "ir": "vhdl",
+  "task": "VE_hadd",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 200 samples",
+  "notes": []
+ },
+ {
+  "ir": "vhdl",
+  "task": "VE_hadd",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "117 mismatches in 200 samples",
+  "notes": []
+ },
+ {
+  "ir": "vhdl",
+  "task": "VE_vector4",
+  "kind": "correct",
+  "status": "pass",
+  "ok": true,
+  "detail": "0 mismatches in 100 samples",
+  "notes": [
+   "in->in_sig",
+   "out->out_sig"
+  ]
+ },
+ {
+  "ir": "vhdl",
+  "task": "VE_vector4",
+  "kind": "mutant",
+  "status": "fail",
+  "ok": true,
+  "detail": "48 mismatches in 100 samples",
+  "notes": [
+   "in->in_sig",
+   "out->out_sig"
+  ]
+ }
+]

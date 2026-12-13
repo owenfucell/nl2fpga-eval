@@ -304,10 +304,19 @@ def extract_top_module(verilog_code: str) -> str | None:
     return None
 
 
-def extract_top_module_vhdl(code: str) -> str | None:
-    """Extract the first entity name from VHDL code."""
-    m = re.search(r'\bentity\s+(\w+)\s+is\b', code, re.IGNORECASE)
-    return m.group(1) if m else None
+def extract_top_module_vhdl(code: str, prefer: str | None = None) -> str | None:
+    """The top entity: `prefer` or top_module if declared, else an entity no other entity uses."""
+    names = re.findall(r'\bentity\s+(\w+)\s+is\b', code, re.IGNORECASE)
+    if not names:
+        return None
+    low = {n.lower(): n for n in names}
+    for p in (prefer, "top_module"):
+        if p and p.lower() in low:
+            return low[p.lower()]
+    used = {u.lower() for u in re.findall(r'\bentity\s+work\.(\w+)', code, re.IGNORECASE)}
+    used |= {u.lower() for u in re.findall(r'\bcomponent\s+(\w+)', code, re.IGNORECASE)}
+    roots = [n for n in names if n.lower() not in used]
+    return roots[-1] if roots else names[0]
 
 
 # ── Testbench loading & simulation ───────────────────────────────────────────
@@ -352,6 +361,30 @@ def _get_testbenches() -> dict[str, tuple[str, str]]:
     if _TB_CACHE is None:
         _TB_CACHE = _load_testbenches()
     return _TB_CACHE
+
+
+
+def sim_verdict(out: str) -> tuple[bool, str]:
+    """Pass/fail from the benchmark testbench's own summary, and nothing else.
+
+    VerilogEval: the last "Mismatches: N in M samples" line, pass iff N == 0 and M > 0.
+    RTLLM: a reported failure count must be 0; an Error/Failed banner or a "test failed" /
+    "failed at" line fails; otherwise the "Your Design Passed" banner passes.
+    Anything else (no summary at all) is a failure: the run did not reach the testbench's check.
+    """
+    m = re.findall(r"Mismatches:\s*(\d+)\s+in\s+(\d+)\s+samples", out)
+    if m:
+        n, total = map(int, m[-1])
+        return (n == 0 and total > 0), "%d mismatches in %d samples" % (n, total)
+    low = out.lower()
+    k = re.findall(r"test completed with\s*(-?\d+)\s*(?:/\s*\d+\s*)?failures", low)
+    if k:
+        return int(k[-1]) == 0, "%s failures reported" % k[-1]
+    if re.search(r"=+\s*(error|failed)\s*=+", low) or "test failed" in low or "failed at" in low:
+        return False, "testbench reported a failure"
+    if re.search(r"=+\s*your design passed\s*=+", low):
+        return True, "testbench reported pass"
+    return False, "no verdict from the testbench"
 
 
 def run_simulation(verilog_code: str, task_id: str,
@@ -411,13 +444,7 @@ def run_simulation(verilog_code: str, task_id: str,
             run = subprocess.run(
                 ["vvp", out_vvp], capture_output=True, text=True, timeout=10,
             )
-            out = (run.stdout + run.stderr).lower()
-            if "fail" in out:
-                return False, "simulation failed (output contains 'fail')"
-            if any(k in out for k in ("mismatched samples is 0", "no mismatches",
-                                       "your design passed", "pass")):
-                return True, "simulation passed"
-            return False, f"simulation inconclusive: {out[:200]}"
+            return sim_verdict(run.stdout + run.stderr)
         except subprocess.TimeoutExpired:
             return False, "simulation timeout (>10s)"
 
@@ -461,7 +488,8 @@ def _pymtl3_to_verilog(source_code: str, work_dir: str):
     if not m:
         return None, None, "No class definition found in PyMTL3 code"
     top_name = m.group(1)
-
+    if re.search(r'^class\s+top_module\s*\(', source_code, re.MULTILINE):
+        top_name = "top_module"                    # the prompt's contract name
     script = os.path.join(work_dir, "_pymtl3_convert.py")
     with open(script, "w") as f:
         f.write(f"""import sys, os
@@ -498,7 +526,8 @@ def _chisel_to_verilog(source_code: str, work_dir: str):
     if not m:
         return None, None, "No Chisel Module class found (expected 'class X extends Module')"
     top_name = m.group(1)
-
+    if re.search(r'class\s+TopModule\s+extends\s+(?:Module|RawModule)', source_code):
+        top_name = "TopModule"                     # the prompt's contract name
     proj = os.path.join(work_dir, "_chisel_proj")
     src_dir = os.path.join(proj, "src", "main", "scala")
     os.makedirs(src_dir, exist_ok=True)
@@ -541,6 +570,8 @@ def _bambu_c_to_verilog(source_code: str, work_dir: str):
     if not m:
         return None, None, "Cannot find top function in C code"
     top_fn = m.group(1)
+    if re.search(r'\b(?:void|int|unsigned|long|short|char|float|double|uint\d+_t|int\d+_t|bool|_Bool)\s+top_module\s*\(', source_code):
+        top_fn = "top_module"                      # the prompt's contract name
 
     c_file = os.path.join(work_dir, "top.c")
     with open(c_file, "w") as f:
@@ -588,6 +619,8 @@ def _bluespec_to_verilog(source_code: str, work_dir: str):
     if not m:
         return None, None, "Cannot find Bluespec top module (expected 'module mkXxx')"
     top_name = m.group(1)
+    if re.search(r'\bmodule\s+mkTop\b', source_code):
+        top_name = "mkTop"                         # the prompt's contract name
 
     pkg_match = re.search(r'^\s*package\s+(\w+)\s*;', source_code, re.MULTILINE)
     bsv_name = pkg_match.group(1) if pkg_match else "Top"
@@ -608,10 +641,10 @@ def _bluespec_to_verilog(source_code: str, work_dir: str):
     return top_name, verilog, None
 
 
-def _vhdl_to_verilog(source_code: str, work_dir: str):
+def _vhdl_to_verilog(source_code: str, work_dir: str, prefer: str | None = None):
     """Convert VHDL to Verilog via GHDL synth (docker).  Returns (top, verilog, error)."""
     import glob as _glob
-    top_name = extract_top_module_vhdl(source_code)
+    top_name = extract_top_module_vhdl(source_code, prefer)
     if not top_name:
         return None, None, "Cannot find entity name in VHDL code"
 
@@ -981,10 +1014,14 @@ def _run_fpga_local(verilog_path: str, top_module: str, work_dir: str,
     _mems = sorted(_glob.glob(os.path.join(os.path.dirname(verilog_path), "*.mem")))
     for _m in _mems:
         _shutil.copy(_m, work_dir)
-    if _mems and not os.path.exists(os.path.join(work_dir, "array.mem")):
-        # Bambu's memory module defaults MEMORY_INIT_file to "array.mem", and Yosys reads that
-        # default when it parses the module, although every instance names its own file.
-        _shutil.copy(_mems[0], os.path.join(work_dir, "array.mem"))
+    if _mems:
+        # Bambu's memory modules default MEMORY_INIT_file to "array.mem" (two-port ones to
+        # "array_a.mem"/"array_b.mem"), and Yosys reads those defaults when it parses the module,
+        # although every instance names its own file.  Give each default a placeholder.
+        import re as _re
+        for _d in set(_re.findall(r'"(array(?:_[ab])?\.mem)"', open(verilog_path, errors="replace").read())) | {"array.mem"}:
+            if not os.path.exists(os.path.join(work_dir, _d)):
+                _shutil.copy(_mems[0], os.path.join(work_dir, _d))
 
     cfg = FPGA_TARGETS.get(fpga_target, FPGA_TARGETS["ice40"])
     log_syn = os.path.join(work_dir, "yosys.log")

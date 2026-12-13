@@ -1,0 +1,1277 @@
+{
+ "category": {
+  "Arithmetic & Datapath": {
+   "bambu_c": [
+    36,
+    81
+   ],
+   "bluespec": [
+    34,
+    81
+   ],
+   "chisel": [
+    27,
+    81
+   ],
+   "pymtl3": [
+    21,
+    81
+   ],
+   "verilog": [
+    71,
+    81
+   ],
+   "vhdl": [
+    45,
+    81
+   ]
+  },
+  "Basic Sequential": {
+   "bambu_c": [
+    37,
+    72
+   ],
+   "bluespec": [
+    27,
+    72
+   ],
+   "chisel": [
+    37,
+    72
+   ],
+   "pymtl3": [
+    25,
+    72
+   ],
+   "verilog": [
+    51,
+    72
+   ],
+   "vhdl": [
+    43,
+    72
+   ]
+  },
+  "Bug Fixing": {
+   "bambu_c": [
+    9,
+    12
+   ],
+   "bluespec": [
+    2,
+    12
+   ],
+   "chisel": [
+    7,
+    12
+   ],
+   "pymtl3": [
+    7,
+    12
+   ],
+   "verilog": [
+    9,
+    12
+   ],
+   "vhdl": [
+    7,
+    12
+   ]
+  },
+  "Combinational Logic": {
+   "bambu_c": [
+    120,
+    153
+   ],
+   "bluespec": [
+    91,
+    153
+   ],
+   "chisel": [
+    98,
+    153
+   ],
+   "pymtl3": [
+    100,
+    153
+   ],
+   "verilog": [
+    130,
+    153
+   ],
+   "vhdl": [
+    95,
+    153
+   ]
+  },
+  "Counters & Sequences": {
+   "bambu_c": [
+    70,
+    114
+   ],
+   "bluespec": [
+    45,
+    114
+   ],
+   "chisel": [
+    59,
+    114
+   ],
+   "pymtl3": [
+    39,
+    114
+   ],
+   "verilog": [
+    78,
+    114
+   ],
+   "vhdl": [
+    85,
+    114
+   ]
+  },
+  "FSM & Protocols": {
+   "bambu_c": [
+    24,
+    123
+   ],
+   "bluespec": [
+    33,
+    123
+   ],
+   "chisel": [
+    56,
+    123
+   ],
+   "pymtl3": [
+    29,
+    123
+   ],
+   "verilog": [
+    88,
+    123
+   ],
+   "vhdl": [
+    68,
+    123
+   ]
+  },
+  "Memory & Buffers": {
+   "bambu_c": [
+    7,
+    15
+   ],
+   "bluespec": [
+    7,
+    15
+   ],
+   "chisel": [
+    4,
+    15
+   ],
+   "pymtl3": [
+    7,
+    15
+   ],
+   "verilog": [
+    11,
+    15
+   ],
+   "vhdl": [
+    5,
+    15
+   ]
+  },
+  "Waveform Reverse Eng.": {
+   "bambu_c": [
+    25,
+    36
+   ],
+   "bluespec": [
+    25,
+    36
+   ],
+   "chisel": [
+    29,
+    36
+   ],
+   "pymtl3": [
+    20,
+    36
+   ],
+   "verilog": [
+    31,
+    36
+   ],
+   "vhdl": [
+    25,
+    36
+   ]
+  }
+ },
+ "final": {
+  "agreement_any_model": {
+   "fail_all_six": 9,
+   "pass_all_six": 60
+  },
+  "causes": {
+   "bambu_c": {
+    "bind": 23,
+    "compile": 10,
+    "no verdict": 15,
+    "not lowered": 8,
+    "timeout": 5,
+    "vacuous": 3,
+    "wrong": 223
+   },
+   "bluespec": {
+    "bind": 62,
+    "compile": 34,
+    "no verdict": 1,
+    "not lowered": 160,
+    "timeout": 1,
+    "vacuous": 1,
+    "wrong": 87
+   },
+   "chisel": {
+    "bind": 1,
+    "compile": 11,
+    "no verdict": 1,
+    "not lowered": 192,
+    "timeout": 1,
+    "vacuous": 2,
+    "wrong": 107
+   },
+   "pymtl3": {
+    "compile": 17,
+    "no verdict": 1,
+    "not lowered": 239,
+    "timeout": 3,
+    "vacuous": 1,
+    "wrong": 104
+   },
+   "verilog": {
+    "bind": 1,
+    "compile": 32,
+    "no verdict": 1,
+    "not lowered": 2,
+    "timeout": 3,
+    "vacuous": 6,
+    "wrong": 97
+   },
+   "vhdl": {
+    "bind": 8,
+    "compile": 23,
+    "not lowered": 112,
+    "timeout": 3,
+    "vacuous": 3,
+    "wrong": 108
+   }
+  },
+  "model_ratio": {
+   "bambu_c": 1.07,
+   "bluespec": 1.34,
+   "chisel": 1.1,
+   "pymtl3": 1.15,
+   "verilog": 1.1,
+   "vhdl": 1.13
+  },
+  "per_ir": {
+   "bambu_c": [
+    319,
+    598
+   ],
+   "bluespec": [
+    260,
+    446
+   ],
+   "chisel": [
+    291,
+    414
+   ],
+   "pymtl3": [
+    241,
+    367
+   ],
+   "verilog": [
+    464,
+    606
+   ],
+   "vhdl": [
+    349,
+    494
+   ]
+  },
+  "simrate": {
+   "bambu_c": {
+    "claude": [
+     102,
+     200
+    ],
+    "gemini": [
+     107,
+     196
+    ],
+    "gpt": [
+     110,
+     202
+    ]
+   },
+   "bluespec": {
+    "claude": [
+     85,
+     165
+    ],
+    "gemini": [
+     108,
+     157
+    ],
+    "gpt": [
+     67,
+     124
+    ]
+   },
+   "chisel": {
+    "claude": [
+     89,
+     123
+    ],
+    "gemini": [
+     93,
+     127
+    ],
+    "gpt": [
+     109,
+     164
+    ]
+   },
+   "pymtl3": {
+    "claude": [
+     86,
+     127
+    ],
+    "gemini": [
+     56,
+     79
+    ],
+    "gpt": [
+     99,
+     161
+    ]
+   },
+   "verilog": {
+    "claude": [
+     162,
+     202
+    ],
+    "gemini": [
+     155,
+     202
+    ],
+    "gpt": [
+     147,
+     202
+    ]
+   },
+   "vhdl": {
+    "claude": [
+     123,
+     171
+    ],
+    "gemini": [
+     134,
+     182
+    ],
+    "gpt": [
+     92,
+     141
+    ]
+   }
+  },
+  "total": 1924
+ },
+ "first": {
+  "agreement_any_model": {
+   "fail_all_six": 15,
+   "pass_all_six": 64
+  },
+  "causes": {
+   "bambu_c": {
+    "bind": 18,
+    "compile": 6,
+    "no verdict": 15,
+    "not lowered": 1,
+    "timeout": 7,
+    "vacuous": 3,
+    "wrong": 228
+   },
+   "bluespec": {
+    "bind": 68,
+    "compile": 3,
+    "no verdict": 1,
+    "not lowered": 159,
+    "timeout": 2,
+    "vacuous": 1,
+    "wrong": 108
+   },
+   "chisel": {
+    "bind": 1,
+    "compile": 1,
+    "no verdict": 1,
+    "not lowered": 192,
+    "timeout": 1,
+    "vacuous": 2,
+    "wrong": 91
+   },
+   "pymtl3": {
+    "compile": 1,
+    "no verdict": 1,
+    "not lowered": 239,
+    "timeout": 3,
+    "vacuous": 1,
+    "wrong": 113
+   },
+   "verilog": {
+    "bind": 1,
+    "compile": 46,
+    "timeout": 3,
+    "vacuous": 6,
+    "wrong": 81
+   },
+   "vhdl": {
+    "bind": 1,
+    "compile": 16,
+    "not lowered": 112,
+    "timeout": 3,
+    "vacuous": 3,
+    "wrong": 98
+   }
+  },
+  "fpga": {
+   "all_llm": {
+    "ecp5_harness": [
+     1986,
+     1999
+    ],
+    "ice40_bare": [
+     1420,
+     1999
+    ],
+    "ice40_harness": [
+     1977,
+     1999
+    ]
+   },
+   "bambu_c": {
+    "claude": {
+     "ecp5_harness": [
+      106,
+      106
+     ],
+     "ice40_bare": [
+      0,
+      106
+     ],
+     "ice40_harness": [
+      106,
+      106
+     ]
+    },
+    "gemini": {
+     "ecp5_harness": [
+      111,
+      111
+     ],
+     "ice40_bare": [
+      0,
+      111
+     ],
+     "ice40_harness": [
+      111,
+      111
+     ]
+    },
+    "gpt": {
+     "ecp5_harness": [
+      111,
+      111
+     ],
+     "ice40_bare": [
+      0,
+      111
+     ],
+     "ice40_harness": [
+      110,
+      111
+     ]
+    }
+   },
+   "bluespec": {
+    "claude": {
+     "ecp5_harness": [
+      91,
+      91
+     ],
+     "ice40_bare": [
+      77,
+      91
+     ],
+     "ice40_harness": [
+      91,
+      91
+     ]
+    },
+    "gemini": {
+     "ecp5_harness": [
+      102,
+      102
+     ],
+     "ice40_bare": [
+      86,
+      102
+     ],
+     "ice40_harness": [
+      102,
+      102
+     ]
+    },
+    "gpt": {
+     "ecp5_harness": [
+      71,
+      71
+     ],
+     "ice40_bare": [
+      64,
+      71
+     ],
+     "ice40_harness": [
+      71,
+      71
+     ]
+    }
+   },
+   "chisel": {
+    "claude": {
+     "ecp5_harness": [
+      100,
+      100
+     ],
+     "ice40_bare": [
+      86,
+      100
+     ],
+     "ice40_harness": [
+      100,
+      100
+     ]
+    },
+    "gemini": {
+     "ecp5_harness": [
+      102,
+      102
+     ],
+     "ice40_bare": [
+      86,
+      102
+     ],
+     "ice40_harness": [
+      100,
+      102
+     ]
+    },
+    "gpt": {
+     "ecp5_harness": [
+      115,
+      115
+     ],
+     "ice40_bare": [
+      101,
+      115
+     ],
+     "ice40_harness": [
+      114,
+      115
+     ]
+    }
+   },
+   "golden": {
+    "ecp5_harness": [
+     182,
+     193
+    ],
+    "ice40_bare": [
+     157,
+     193
+    ],
+    "ice40_harness": [
+     181,
+     193
+    ]
+   },
+   "ice40_bare_fail_kinds_llm": {
+    "comb_loop": 1,
+    "io_exhaustion": 566,
+    "latch_in_always_comb": 5,
+    "logic_exhaustion": 3,
+    "other": 4
+   },
+   "pymtl3": {
+    "claude": {
+     "ecp5_harness": [
+      84,
+      85
+     ],
+     "ice40_bare": [
+      73,
+      85
+     ],
+     "ice40_harness": [
+      84,
+      85
+     ]
+    },
+    "gemini": {
+     "ecp5_harness": [
+      56,
+      57
+     ],
+     "ice40_bare": [
+      46,
+      57
+     ],
+     "ice40_harness": [
+      56,
+      57
+     ]
+    },
+    "gpt": {
+     "ecp5_harness": [
+      103,
+      106
+     ],
+     "ice40_bare": [
+      92,
+      106
+     ],
+     "ice40_harness": [
+      103,
+      106
+     ]
+    }
+   },
+   "verilog": {
+    "claude": {
+     "ecp5_harness": [
+      160,
+      161
+     ],
+     "ice40_bare": [
+      137,
+      161
+     ],
+     "ice40_harness": [
+      160,
+      161
+     ]
+    },
+    "gemini": {
+     "ecp5_harness": [
+      153,
+      157
+     ],
+     "ice40_bare": [
+      129,
+      157
+     ],
+     "ice40_harness": [
+      152,
+      157
+     ]
+    },
+    "gpt": {
+     "ecp5_harness": [
+      150,
+      151
+     ],
+     "ice40_bare": [
+      126,
+      151
+     ],
+     "ice40_harness": [
+      150,
+      151
+     ]
+    }
+   },
+   "vhdl": {
+    "claude": {
+     "ecp5_harness": [
+      132,
+      132
+     ],
+     "ice40_bare": [
+      114,
+      132
+     ],
+     "ice40_harness": [
+      131,
+      132
+     ]
+    },
+    "gemini": {
+     "ecp5_harness": [
+      141,
+      142
+     ],
+     "ice40_bare": [
+      119,
+      142
+     ],
+     "ice40_harness": [
+      140,
+      142
+     ]
+    },
+    "gpt": {
+     "ecp5_harness": [
+      98,
+      99
+     ],
+     "ice40_bare": [
+      84,
+      99
+     ],
+     "ice40_harness": [
+      96,
+      99
+     ]
+    }
+   }
+  },
+  "gap": {
+   "all_llm_bare_vs_ref": [
+    71.0,
+    81.3
+   ],
+   "all_llm_harness_vs_ref": [
+    98.9,
+    93.8
+   ],
+   "non_hls_llm_bare_pct": 85.0,
+   "non_hls_llm_harness_pct": 98.7
+  },
+  "hardblock": {
+   "bram": 0,
+   "carry_pct": 19.4,
+   "dsp": 0,
+   "ff_med": 1.0,
+   "llm_ice40_vs_ecp5_pct": [
+    98.9,
+    99.3
+   ],
+   "lut_med": 6.0,
+   "over_10pct_of_5280": 63,
+   "placed_ice40_harness": 2158,
+   "ref_ice40_vs_ecp5_pct": [
+    93.8,
+    94.3
+   ]
+  },
+  "model_ratio": {
+   "bambu_c": 1.05,
+   "bluespec": 1.17,
+   "chisel": 1.16,
+   "pymtl3": 1.1,
+   "verilog": 1.07,
+   "vhdl": 1.11
+  },
+  "per_ir": {
+   "bambu_c": [
+    328,
+    605
+   ],
+   "bluespec": [
+    264,
+    447
+   ],
+   "chisel": [
+    317,
+    414
+   ],
+   "pymtl3": [
+    248,
+    367
+   ],
+   "verilog": [
+    469,
+    606
+   ],
+   "vhdl": [
+    373,
+    494
+   ]
+  },
+  "rescue_lower_bound": {
+   "bambu_c": [
+    2,
+    277,
+    0.7
+   ],
+   "bluespec": [
+    36,
+    183,
+    19.7
+   ],
+   "chisel": [
+    11,
+    97,
+    11.3
+   ],
+   "pymtl3": [
+    13,
+    119,
+    10.9
+   ],
+   "verilog": [
+    18,
+    137,
+    13.1
+   ],
+   "vhdl": [
+    12,
+    121,
+    9.9
+   ]
+  },
+  "simrate": {
+   "bambu_c": {
+    "claude": [
+     106,
+     202
+    ],
+    "gemini": [
+     111,
+     201
+    ],
+    "gpt": [
+     111,
+     202
+    ]
+   },
+   "bluespec": {
+    "claude": [
+     91,
+     165
+    ],
+    "gemini": [
+     102,
+     158
+    ],
+    "gpt": [
+     71,
+     124
+    ]
+   },
+   "chisel": {
+    "claude": [
+     100,
+     123
+    ],
+    "gemini": [
+     102,
+     127
+    ],
+    "gpt": [
+     115,
+     164
+    ]
+   },
+   "pymtl3": {
+    "claude": [
+     85,
+     127
+    ],
+    "gemini": [
+     57,
+     79
+    ],
+    "gpt": [
+     106,
+     161
+    ]
+   },
+   "verilog": {
+    "claude": [
+     161,
+     202
+    ],
+    "gemini": [
+     157,
+     202
+    ],
+    "gpt": [
+     151,
+     202
+    ]
+   },
+   "vhdl": {
+    "claude": [
+     132,
+     171
+    ],
+    "gemini": [
+     142,
+     182
+    ],
+    "gpt": [
+     99,
+     141
+    ]
+   }
+  },
+  "table2": {
+   "ice40_bare": {
+    "comb_loop": 1,
+    "io_exhaustion": 591,
+    "latch_in_always_comb": 11,
+    "logic_exhaustion": 3,
+    "other": 9,
+    "total": 615
+   },
+   "ice40_bare_without_hls_c": {
+    "io_exhaustion": 263,
+    "total": 287
+   },
+   "ice40_harness": {
+    "comb_loop": 1,
+    "latch_in_always_comb": 11,
+    "logic_exhaustion": 4,
+    "other": 10,
+    "timing_fail": 8,
+    "total": 34
+   }
+  },
+  "table3": {
+   "bambu_c": {
+    "N": 277,
+    "bind": 6.5,
+    "compile": 2.2,
+    "no verdict": 5.4,
+    "timeout": 2.5,
+    "vacuous": 1.1,
+    "wrong": 82.3
+   },
+   "bluespec": {
+    "N": 183,
+    "bind": 37.2,
+    "compile": 1.6,
+    "no verdict": 0.5,
+    "timeout": 1.1,
+    "vacuous": 0.5,
+    "wrong": 59.0
+   },
+   "chisel": {
+    "N": 97,
+    "bind": 1.0,
+    "compile": 1.0,
+    "no verdict": 1.0,
+    "timeout": 1.0,
+    "vacuous": 2.1,
+    "wrong": 93.8
+   },
+   "pymtl3": {
+    "N": 119,
+    "bind": 0.0,
+    "compile": 0.8,
+    "no verdict": 0.8,
+    "timeout": 2.5,
+    "vacuous": 0.8,
+    "wrong": 95.0
+   },
+   "verilog": {
+    "N": 137,
+    "bind": 0.7,
+    "compile": 33.6,
+    "no verdict": 0.0,
+    "timeout": 2.2,
+    "vacuous": 4.4,
+    "wrong": 59.1
+   },
+   "vhdl": {
+    "N": 121,
+    "bind": 0.8,
+    "compile": 13.2,
+    "no verdict": 0.0,
+    "timeout": 2.5,
+    "vacuous": 2.5,
+    "wrong": 81.0
+   }
+  },
+  "table4": {
+   "Reference": {
+    "bram": 0,
+    "carry_pct": 17.7,
+    "dsp": 0,
+    "ff_med": 0,
+    "fmax_med": 138,
+    "fmax_n": 178,
+    "lut_med": 4,
+    "n": 181
+   },
+   "bambu_c": {
+    "bram": 0,
+    "carry_pct": 28.7,
+    "dsp": 0,
+    "ff_med": 6,
+    "fmax_med": 75,
+    "fmax_n": 327,
+    "lut_med": 56,
+    "n": 327
+   },
+   "bluespec": {
+    "bram": 0,
+    "carry_pct": 15.5,
+    "dsp": 0,
+    "ff_med": 1.0,
+    "fmax_med": 138,
+    "fmax_n": 255,
+    "lut_med": 3.0,
+    "n": 264
+   },
+   "chisel": {
+    "bram": 0,
+    "carry_pct": 16.2,
+    "dsp": 0,
+    "ff_med": 0.0,
+    "fmax_med": 138,
+    "fmax_n": 306,
+    "lut_med": 3.0,
+    "n": 314
+   },
+   "pymtl3": {
+    "bram": 0,
+    "carry_pct": 14.8,
+    "dsp": 0,
+    "ff_med": 0,
+    "fmax_med": 144,
+    "fmax_n": 236,
+    "lut_med": 3,
+    "n": 243
+   },
+   "verilog": {
+    "bram": 0,
+    "carry_pct": 19.5,
+    "dsp": 0,
+    "ff_med": 0.0,
+    "fmax_med": 138,
+    "fmax_n": 453,
+    "lut_med": 4.0,
+    "n": 462
+   },
+   "vhdl": {
+    "bram": 0,
+    "carry_pct": 20.4,
+    "dsp": 0,
+    "ff_med": 0,
+    "fmax_med": 137,
+    "fmax_n": 361,
+    "lut_med": 4,
+    "n": 367
+   }
+  },
+  "total": 1999
+ },
+ "golden": {
+  "pass": 193,
+  "vacuous": 2
+ },
+ "golden_missing": [
+  "RTL_alu",
+  "RTL_asyn_fifo",
+  "RTL_calendar",
+  "RTL_clkgenerator",
+  "RTL_radix2_div",
+  "RTL_ring_counter",
+  "RTL_signal_generator",
+  "VE_conwaylife"
+ ],
+ "published": {
+  "agreement_any_model": {
+   "fail_all_six": 10,
+   "pass_all_six": 17
+  },
+  "model_ratio": {
+   "bambu_c": 3.27,
+   "bluespec": 1.21,
+   "chisel": 1.23,
+   "pymtl3": 1.07,
+   "verilog": 1.06,
+   "vhdl": 1.1
+  },
+  "per_ir": {
+   "bambu_c": [
+    33,
+    598
+   ],
+   "bluespec": [
+    322,
+    446
+   ],
+   "chisel": [
+    322,
+    414
+   ],
+   "pymtl3": [
+    259,
+    367
+   ],
+   "verilog": [
+    517,
+    606
+   ],
+   "vhdl": [
+    374,
+    494
+   ]
+  },
+  "simrate": {
+   "bambu_c": {
+    "claude": [
+     20,
+     200
+    ],
+    "gemini": [
+     6,
+     196
+    ],
+    "gpt": [
+     7,
+     202
+    ]
+   },
+   "bluespec": {
+    "claude": [
+     109,
+     165
+    ],
+    "gemini": [
+     126,
+     157
+    ],
+    "gpt": [
+     87,
+     124
+    ]
+   },
+   "chisel": {
+    "claude": [
+     105,
+     123
+    ],
+    "gemini": [
+     103,
+     127
+    ],
+    "gpt": [
+     114,
+     164
+    ]
+   },
+   "pymtl3": {
+    "claude": [
+     93,
+     127
+    ],
+    "gemini": [
+     54,
+     79
+    ],
+    "gpt": [
+     112,
+     161
+    ]
+   },
+   "verilog": {
+    "claude": [
+     177,
+     202
+    ],
+    "gemini": [
+     167,
+     202
+    ],
+    "gpt": [
+     173,
+     202
+    ]
+   },
+   "vhdl": {
+    "claude": [
+     132,
+     171
+    ],
+    "gemini": [
+     142,
+     182
+    ],
+    "gpt": [
+     100,
+     141
+    ]
+   }
+  },
+  "total": 1827
+ },
+ "repair": {
+  "bambu_c": {
+   "final_pass_not_first": 2,
+   "first_fails_final_passes": 2,
+   "first_pass_not_final": 11,
+   "repaired": 573
+  },
+  "bluespec": {
+   "final_pass_not_first": 36,
+   "first_fails_final_passes": 33,
+   "first_pass_not_final": 40,
+   "repaired": 158
+  },
+  "chisel": {
+   "final_pass_not_first": 11,
+   "first_fails_final_passes": 11,
+   "first_pass_not_final": 37,
+   "repaired": 105
+  },
+  "pymtl3": {
+   "final_pass_not_first": 13,
+   "first_fails_final_passes": 13,
+   "first_pass_not_final": 20,
+   "repaired": 182
+  },
+  "verilog": {
+   "final_pass_not_first": 18,
+   "first_fails_final_passes": 18,
+   "first_pass_not_final": 23,
+   "repaired": 132
+  },
+  "vhdl": {
+   "final_pass_not_first": 12,
+   "first_fails_final_passes": 11,
+   "first_pass_not_final": 36,
+   "repaired": 133
+  }
+ },
+ "repairs_measurable": {
+  "  of which archived file passes strictly": 58,
+  "  of which first attempt failed strictly": 73,
+  "  of which first attempt passes but post-repair file does not": 50,
+  "  of which post-repair file does not pass": 82,
+  "  of which post-repair file passes strictly": 334,
+  "  rescued (first fails, repaired passes)": 51,
+  "fpga_repaired_and_counted_as_fpga_pass_iCE40_bare": 416,
+  "sim_repaired_recorded_pass_no_fpga_repair": 83
+ },
+ "vacuous_tasks": [
+  "RTL_fixed_point_adder",
+  "RTL_square_wave"
+ ]
+}

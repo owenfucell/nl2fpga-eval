@@ -32,7 +32,7 @@ sys.path.insert(0, SCRIPT_DIR)
 from evaldb import EvalDB
 from test_synth import (
     _LOCAL_TOOL_ENV, _preprocess, _vhdl_to_verilog, _run_fpga_local,
-    run_simulation, extract_top_module, _get_testbenches,
+    run_simulation, sim_verdict, extract_top_module, _get_testbenches,
     _IDX2CAT, SEQUENTIAL_CATEGORIES,
 )
 
@@ -307,13 +307,7 @@ def _run_sim_with_tb(verilog: str, tb_code: str) -> tuple[bool, str]:
             return False, f"compile error: {comp.stderr[:300]}"
         try:
             run = subprocess.run(["vvp", vvp], capture_output=True, text=True, timeout=10)
-            out = (run.stdout + run.stderr).lower()
-            if "fail" in out:
-                return False, "simulation failed"
-            if any(k in out for k in ("mismatched samples is 0", "no mismatches",
-                                       "your design passed", "pass")):
-                return True, "simulation passed"
-            return False, f"inconclusive: {out[:150]}"
+            return sim_verdict(run.stdout + run.stderr)
         except subprocess.TimeoutExpired:
             return False, "timeout"
 
