@@ -1,5 +1,7 @@
 # From Natural Language to FPGA: evaluation code and records
 
+> **Status (2026-12-12): provisional.** A review after release found that the simulation stage also mis-scored designs: every HLS C "simulation pass" tested either a module defined inside its own adapted testbench or a Bambu constant cell, never the Bambu design; and the simulation verdict accepted a run if any output port reported "no mismatches", so designs with mismatches on another port were counted as passing. Simulation pass counts (Tables I and III) and everything conditioned on them are being re-scored with a strict check. Until that is done, treat the numbers here as historical counts, not as verified results.
+
 This repository holds the code and the full records behind *From Natural Language to FPGA: What Current Evaluations of LLM-Generated Hardware Actually Measure* (FPT 2026, special session).
 
 Three LLMs (Gemini 3 Flash, Claude Sonnet 4.6, GPT-5.4) write designs for 202 tasks from VerilogEval and RTLLM in six input languages: Verilog, VHDL, Chisel, PyMTL3, Bluespec and C for Bambu HLS. That gives 3,636 generated designs. Each design is lowered to Verilog, checked against the task's testbench with Icarus Verilog, and placed and routed with Yosys and NextPNR. The place-and-route step runs in three configurations:

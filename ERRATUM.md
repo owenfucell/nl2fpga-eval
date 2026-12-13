@@ -1,5 +1,7 @@
 # Erratum
 
+> **Status (2026-12-12): provisional.** A review after release found that the simulation stage also mis-scored designs: every HLS C "simulation pass" tested either a module defined inside its own adapted testbench or a Bambu constant cell, never the Bambu design; and the simulation verdict accepted a run if any output port reported "no mismatches", so designs with mismatches on another port were counted as passing. Simulation pass counts (Tables I and III) and everything conditioned on them are being re-scored with a strict check. Until that is done, treat the numbers here as historical counts, not as verified results.
+
 **Paper.** *From Natural Language to FPGA: What Current Evaluations of LLM-Generated Hardware Actually Measure.* FPT 2026, special session (camera-ready of 2026-10-14).
 
 This erratum corrects the paper's FPGA results for HLS C and several statements that depend on them. It also corrects four errors that are independent of HLS C. Every corrected value below is computed from the records in this repository by `analysis/paper_numbers.py` (key `erratum`). For each item, that script first recomputes the published value from the unmodified records and asserts that it equals what the paper prints. Where the records do not reproduce the printed value, the item says so.
@@ -16,7 +18,7 @@ With the real top module (the module named after the C function) and the memory 
 
 To check the re-run procedure itself, 309 Verilog and VHDL designs were re-run the same way. All 309 reproduce their recorded outcome on both devices. Both fixes are now in `eval/test_synth.py`.
 
-Only FPGA results for HLS C change. Simulation results, including all HLS C simulation pass rates and Table III, are unaffected, and so are the results for every other IR and for the reference baseline.
+This section covers the FPGA results for HLS C. The simulation results are under re-check (see the status note above), so the statements below that simulation results are unchanged are withdrawn until that re-check is complete.
 
 ## Corrections
 
@@ -92,7 +94,7 @@ With the correction, the gap is **4.6 pp** as generated (85.6% against 81.0%) an
 
 ## Unchanged
 
-- All simulation results, Table III, and the per-IR simulation and lowering rates.
+- (Withdrawn pending re-check) All simulation results, Table III, and the per-IR simulation rates. Lowering rates are unaffected.
 - All results for Verilog, VHDL, Chisel, Bluespec, PyMTL3 and the reference baseline, including Table IV outside the HLS C row and the timing results of Sec. IV-G.
 - The finding that IR choice matters more than model choice.
 - The conclusion that the unharnessed FPGA pass rate mostly measures port width.
